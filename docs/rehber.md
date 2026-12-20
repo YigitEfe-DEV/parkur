@@ -6,15 +6,9 @@ On dakika kadar sürüyor. Bir API anahtarın ya da bilgisayarında çalışan b
 
 ## 1. Parkur'u aç
 
-Önce [uv](https://docs.astral.sh/uv/) kur, sonra şunları çalıştır:
+[Son sürüm](https://github.com/mstfbiccer/parkur/releases/latest) sayfasından bilgisayarına uygun dosyayı indir, arşivi açıp Parkur'u çalıştır. Uygulama imzalı olmadığı için bilgisayarın ilk seferde uyarı gösterir. Nasıl geçeceğin [kurulum tablosunda](../README.tr.md#kurulum) yazıyor.
 
-```
-git clone https://github.com/mstfbiccer/parkur
-cd parkur
-uv run parkur
-```
-
-İlk açılışta gerekenleri indirir. Dili sol alttan değiştirebilirsin.
+Dili sol alttan değiştirebilirsin.
 
 ## 2. Provider bağla
 

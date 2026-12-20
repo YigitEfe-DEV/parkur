@@ -36,6 +36,8 @@ uv run parkur list
 uv run parkur race -m deepseek-v4.1-flash -t guardrail-en --prompt prompt.md -o report.html
 ```
 
+These examples run from the source. In the downloaded app, replace `uv run parkur` with `/Applications/Parkur.app/Contents/MacOS/Parkur` on a Mac, `parkur-mcp.exe` on Windows or `./Parkur/Parkur` on Linux.
+
 `-m` and `-t` can be repeated. A model is a name from your line-up or `provider:model`, such as `openrouter:google/gemma-4-31b`. A test is an id from `parkur list` or a file saved with **Save as file**. Reports can be `.html`, `.csv`, `.md` or `.json`.
 
 ## Check every prompt change on GitHub

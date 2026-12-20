@@ -66,6 +66,19 @@ In a GitHub workflow, that command fails the check when the score drops below 90
 <a name="install"></a>
 ## Install
 
+Download Parkur from the [latest release](https://github.com/mstfbiccer/parkur/releases/latest) and unpack it.
+
+| Computer | File | First start |
+|---|---|---|
+| Mac with an Apple chip | `Parkur-macOS-Apple-Silicon.zip` | Move Parkur to Applications and open it. macOS blocks it the first time. Go to **System Settings > Privacy & Security** and press **Open Anyway**. |
+| Mac with an Intel chip | `Parkur-macOS-Intel.zip` | Same as above |
+| Windows | `Parkur-Windows.zip` | Run `Parkur.exe`. If Windows shows a warning, press **More info**, then **Run anyway**. |
+| Linux | `Parkur-Linux.tar.gz` | Run `./Parkur/Parkur`. It opens in your browser if there is no web view library. |
+
+The warnings appear because the packages are not signed with a paid developer certificate. GitHub builds them from this repository, and `SHA256SUMS.txt` lets you check your download. The [guide](docs/guide.md) takes you from here to your first result.
+
+### Run it from the source
+
 You need [uv](https://docs.astral.sh/uv/). It brings the right Python with it.
 
 ```
@@ -74,15 +87,7 @@ cd parkur
 uv run parkur
 ```
 
-A desktop window opens. Use `uv run parkur --web` for your browser, or `--server` to run it without a window. The [guide](docs/guide.md) takes you from here to your first result.
-
-On a Mac you can also put Parkur in your Applications folder and open it like any other app:
-
-```
-uv run --with pyinstaller pyinstaller --noconfirm parkur.spec
-ditto dist/Parkur.app /Applications/Parkur.app
-```
-
+Use `uv run parkur --web` for your browser, or `--server` to run it without a window.
 
 ## Connect your models
 

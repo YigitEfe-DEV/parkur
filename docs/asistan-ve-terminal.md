@@ -36,6 +36,8 @@ uv run parkur list
 uv run parkur race -m deepseek-v4.1-flash -t guardrail --prompt prompt.md -o rapor.html
 ```
 
+Bu örnekler kaynak koddan çalıştırmak için. İndirdiğin uygulamada `uv run parkur` yerine Mac'te `/Applications/Parkur.app/Contents/MacOS/Parkur`, Windows'ta `parkur-mcp.exe`, Linux'ta `./Parkur/Parkur` yaz.
+
 `-m` ve `-t` birden fazla yazılabilir. Model için kadrodaki adı ya da `openrouter:google/gemma-4-31b` gibi `provider:model` biçimini kullan. Test için `parkur list` çıktısındaki adı ya da **Dosyaya aktar** ile kaydettiğin dosyayı ver. Rapor `.html`, `.csv`, `.md` ya da `.json` olabilir.
 
 ## Her prompt değişikliğini GitHub'da sına

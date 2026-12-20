@@ -6,15 +6,9 @@ This takes about ten minutes. You need one API key, or a model running on your c
 
 ## 1. Open Parkur
 
-Install [uv](https://docs.astral.sh/uv/), then run:
+Download the file for your computer from the [latest release](https://github.com/mstfbiccer/parkur/releases/latest), unpack it and open Parkur. The first time, your computer shows a warning because the app is not signed. The [install table](../README.md#install) says how to get past it.
 
-```
-git clone https://github.com/mstfbiccer/parkur
-cd parkur
-uv run parkur
-```
-
-The first start downloads what it needs. You can switch between English and Turkish at the bottom left.
+You can switch between English and Turkish at the bottom left.
 
 ## 2. Connect a provider
 

@@ -66,6 +66,19 @@ Bu komut bir GitHub workflow'unda çalışırsa puan yüzde 90'ın altına düş
 <a name="kurulum"></a>
 ## Kurulum
 
+Parkur'u [son sürüm](https://github.com/mstfbiccer/parkur/releases/latest) sayfasından indirip arşivi aç.
+
+| Bilgisayar | Dosya | İlk açılış |
+|---|---|---|
+| Apple çipli Mac | `Parkur-macOS-Apple-Silicon.zip` | Parkur'u Uygulamalar klasörüne taşıyıp aç. macOS ilk seferde engeller. **Sistem Ayarları > Gizlilik ve Güvenlik** bölümünde **Yine de Aç** düğmesine bas. |
+| Intel çipli Mac | `Parkur-macOS-Intel.zip` | Yukarıdakiyle aynı |
+| Windows | `Parkur-Windows.zip` | `Parkur.exe` dosyasını çalıştır. Windows uyarı gösterirse önce **Ek bilgi**, sonra **Yine de çalıştır** düğmesine bas. |
+| Linux | `Parkur-Linux.tar.gz` | `./Parkur/Parkur` komutunu çalıştır. Web görünümü kitaplığı yoksa tarayıcıda açılır. |
+
+Uyarıların nedeni, paketlerde ücretli geliştirici imzasının olmaması. Paketleri GitHub bu repodan derliyor, indirdiğin dosyayı `SHA256SUMS.txt` ile doğrulayabilirsin. Buradan ilk sonuca kadar olan yol [rehberde](docs/rehber.md).
+
+### Kaynak koddan çalıştır
+
 Yalnızca [uv](https://docs.astral.sh/uv/) gerekiyor, uygun Python'ı o getirir.
 
 ```
@@ -74,15 +87,7 @@ cd parkur
 uv run parkur
 ```
 
-Masaüstü penceresi açılır. Tarayıcıda kullanmak için `uv run parkur --web`, penceresiz çalıştırmak için `--server` yaz. Buradan ilk sonuca kadar olan yol [rehberde](docs/rehber.md).
-
-Mac kullanıyorsan Parkur'u Uygulamalar klasörüne de koyabilir, diğer uygulamalar gibi açabilirsin:
-
-```
-uv run --with pyinstaller pyinstaller --noconfirm parkur.spec
-ditto dist/Parkur.app /Applications/Parkur.app
-```
-
+Tarayıcıda kullanmak için `uv run parkur --web`, penceresiz çalıştırmak için `--server` yaz.
 
 ## Modellerini bağla
 
