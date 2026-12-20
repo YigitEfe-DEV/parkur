@@ -105,6 +105,8 @@ async def _race(a):
 
 
 def main(argv):
+    for s in (sys.stdout, sys.stderr):
+        s.reconfigure(errors="replace")  # older Windows consoles cannot show every letter
     code = (os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG") or "")[:2]
     lang.set(code if code == "tr" or code in DICTS else "en")
     p = argparse.ArgumentParser(prog="parkur", description=tr("Dil modellerini aynı testlerde yarıştırır. Komutsuz çalıştırırsan pencere açılır."))

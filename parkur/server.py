@@ -404,6 +404,9 @@ def _running():
 def main():
     """`parkur` opens a desktop window, `--web` the browser, `--server` neither, `--mcp` talks to an AI assistant,
     `list` and `race` work in the terminal."""
+    for name in ("stdout", "stderr"):
+        if getattr(sys, name) is None:  # a Windows program without a console has neither
+            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115
     if "--mcp" in sys.argv[1:]:
         from .mcp_server import serve
         return serve()

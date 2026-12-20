@@ -102,6 +102,7 @@ def test_chat_streams(web):
     assert "".join(p.get("text", "") for p in parts) == "Cevap: 35" and "stats" in parts[-1]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Google's colab tool needs macOS or Linux")
 def test_colab(web):
     mid = add(web, "colab", "kurum/Model-base", base=True, rep=1.05)
     off = finish(web, [mid], ["gorev"])
