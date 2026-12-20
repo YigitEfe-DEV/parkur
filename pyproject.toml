@@ -1,6 +1,6 @@
 [project]
 name = "parkur"
-version = "0.1.0"
+version = "0.1.1"
 description = "Bulut, yerel ve Colab modellerini aynı testlerde yarıştıran masaüstü uygulaması."
 readme = "README.md"
 license = "MIT"
