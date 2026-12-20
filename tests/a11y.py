@@ -102,6 +102,7 @@ def screens(page, lang, width):
     page.click(f"text={w[0]}")
     page.wait_for_selector(f"text={w[1]}", timeout=30000)
     page.click(".grp button")
+    ok(page.locator(".warn").count() == 1 and page.locator(".tags li").count() >= 4, f"{tag}: conditions and warning on the race page")
     audit(page, f"{tag} race, results")
     page.click(f"text={w[4]}")
     page.wait_for_selector("dialog .tile")
@@ -190,14 +191,15 @@ serve(fake, 9912)
 serve(app, 8399)
 with httpx.Client(base_url=URL, timeout=20) as c:
     pid = c.post("/api/providers", json={"name": "Demo", "base_url": "http://localhost:9912/v1"}).json()["id"]
-    for m in ("model-a", "model-b"):
-        c.post("/api/models", json={"provider_id": pid, "model": m})
+    ids = [c.post("/api/models", json={"provider_id": pid, "model": m}).json()["id"] for m in ("model-a", "model-b")]
+    # a Colab model next to an API one, with "same conditions" on: the race shows condition tags and the warning
+    ids.append(c.post("/api/models", json={"provider_id": "colab", "model": "kurum/Model-base", "opts": {"base": True}}).json()["id"])
 with sync_playwright() as p:
     b = p.chromium.launch()
     for lang in ("tr", "en"):
         for width in (1280, 320):
             ctx = b.new_context(viewport={"width": width, "height": 800}, locale=lang)
-            ctx.add_init_script("localStorage.chat = ''")
+            ctx.add_init_script(f"localStorage.chat = ''; localStorage.race = '{json.dumps([ids[0], ids[2]])}'; localStorage.same = 'true'")
             page = ctx.new_page()
             page.on("pageerror", lambda e: problems.append(f"script error: {e}"))
             screens(page, lang, width)

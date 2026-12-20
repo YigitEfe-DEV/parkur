@@ -117,6 +117,29 @@ def test_colab(web):
     assert colab.state["gpu"] is None
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Google's colab tool needs macOS or Linux")
+def test_same_conditions_for_everyone(web):
+    web.post("/api/providers", json={"id": "openai", "key": SECRET})
+    chat, other = add(web, "colab", "kurum/Sohbet-modeli"), add(web, "openai", "model-b")
+    assert web.post("/api/colab/start", json={"gpu": "T4"}).status_code == 200
+    prompts = Path(store.HOME) / "colab-prompts"
+    prompts.unlink(missing_ok=True)
+    seen["bodies"] = []
+    rid = web.post("/api/runs", json={"models": [chat, other], "suites": ["gorev"], "temperature": 0.7, "same": True}).json()["id"]
+    for _ in range(200):
+        run = web.get(f"/api/runs/{rid}").json()
+        if run["status"] != "running":
+            break
+        time.sleep(.05)
+    web.post("/api/colab/stop", json={})
+    assert set(prompts.read_text().split()) == {"plain"}, "the base box is overruled for this race"
+    assert seen["bodies"] and all(b["temperature"] == 0 for b in seen["bodies"])
+    assert run["config"]["setup"] == {"temperature": 0.0, "extra": "", "same": True}, "Tekrar koş sends the setup back as it is"
+    assert run["conditions"][chat] == ["Düz prompt", "4-bit", "Greedy"] and run["conditions"][other][-1] == "Temperature 0"
+    assert "eşitlenemez" in run["warning"] and "Farklı olan" not in run["warning"]
+    assert web.get(f"/api/runs/{rid}?after=1").json()["config"] is None
+
+
 def test_colab_rejects_code_in_names(web):
     assert web.post("/api/models", json={"provider_id": "colab", "model": 'a/b"); import os #'}).status_code == 400
 

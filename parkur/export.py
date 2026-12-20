@@ -65,14 +65,48 @@ class Race:
         s = self.cfg.get("setup") or {}
         return s.get("temperature") or 0, s.get("extra") or ""
 
+    @property
+    def same(self):
+        return bool((self.cfg.get("setup") or {}).get("same"))
+
+    def cond(self, m):
+        return engine.conditions(m, self.cfg.get("setup") or {})
+
+    def tags(self, m):
+        """The conditions of one model in a few words, for the page and the reports."""
+        c, dec = self.cond(m), lambda v: f"{v:g}".replace(".", "," if lang.get() == "tr" else ".")
+        out = [tr("Düz prompt") if c["prompt"] == "plain" else tr("Chat template")]
+        if c["quant"]:
+            out.append("4-bit" if c["quant"] == "4bit" else tr("Tam hassasiyet"))
+        if c["rep"] and c["rep"] != 1:
+            out.append(tr("Repetition penalty {0}", dec(c["rep"])))
+        out.append(tr("Greedy") if c["temperature"] is None else tr("Temperature {0}", dec(c["temperature"])))
+        return out
+
+    def warning(self):
+        """Empty when the models ran under the same conditions; otherwise says what differed."""
+        if len(self.models) < 2:
+            return ""
+        local = [self.cond(m) for m in self.models if m["provider_id"] == "colab"]
+        api = [m["label"] for m in self.models if m["provider_id"] != "colab"]
+        names = {"prompt": tr("prompt biçimi"), "quant": tr("quantization"), "rep": tr("repetition penalty")}
+        differ = [v for k, v in names.items() if len({json.dumps(c[k]) for c in local}) > 1]
+        if len({c["temperature"] or 0 for c in map(self.cond, self.models)}) > 1:
+            differ.append(tr("decoding"))
+        out = [tr("Modeller aynı koşulda koşmadı. Farklı olan: {0}.", ", ".join(differ))] if differ else []
+        if local and api:
+            out.append(tr("API modelleri chat template ile ve provider’ın kendi donanımında koşar, bunlar eşitlenemez: {0}.", ", ".join(api)))
+        return " ".join(out)
+
 
 def as_json(race):
     """Everything, for scripts. Keys and server addresses are never part of a race, so they cannot end up here."""
     temperature, extra = race.setup()
     return json.dumps({
         "app": "parkur", "version": 1, "title": race.run["title"], "created": race.run["created"], "finished": race.run["finished"], "status": race.run["status"],
-        "temperature": temperature, "system_prompt": extra,
-        "models": [{"label": m["label"], "model": m["model"], "options": m["opts"], "score": race.rate(m)} for m in race.models], "suites": race.suites,
+        "temperature": temperature, "system_prompt": extra, "same_conditions": race.same, "warning": race.warning(),
+        "models": [{"label": m["label"], "model": m["model"], "options": m["opts"], "conditions": race.cond(m), "score": race.rate(m)} for m in race.models],
+        "suites": race.suites,
         "results": [{"model": m["label"], "suite": s["id"], "case": c["id"], **{k: r[k] for k in ("score", "reason", "output", "stats")}}
                     for m in race.models for s in race.suites for g in s["groups"] for c in g["cases"] if (r := race.by.get((m["id"], s["id"], c["id"])))],
     }, ensure_ascii=False, indent=1)
@@ -101,13 +135,14 @@ def as_csv(race):
 def as_markdown(race):
     cell = lambda v: str(v).replace("|", "\\|").replace("\n", " ")
     row = lambda *v: "| " + " | ".join(map(cell, v)) + " |"
-    temperature, extra = race.setup()
-    out = [f"# {race.run['title']}", "", f"{race.date()}, Parkur", ""]
-    if temperature:
-        out += [f"{tr('Temperature')}: {num(temperature, 1)}", ""]
+    _, extra = race.setup()
+    out = [f"# {race.run['title']}", "", f"{race.date()}, Parkur" + (f". {tr('Herkes aynı koşulda')}." if race.same else ""), ""]
+    if warning := race.warning():
+        out += [f"> {warning}", ""]
     if extra:
         out += [f"{tr('Kendi system prompt’un')}:", "", *("> " + x for x in extra.splitlines()), ""]
-    out += [row(tr("Konu"), *(m["label"] for m in race.models)), "|---|" + "---:|" * len(race.models), row(tr("Toplam puan"), *map(race.percent, race.models))]
+    out += [row(tr("Konu"), *(m["label"] for m in race.models)), "|---|" + "---:|" * len(race.models), row(tr("Toplam puan"), *map(race.percent, race.models)),
+            row(tr("Koşullar"), *(", ".join(race.tags(m)) for m in race.models))]
     out += [row(f"{s['name']}: {g['name']}", *(race.cell(m, s, g) for m in race.models)) for s in race.suites for g in s["groups"]]
     st = [race.stats(m) for m in race.models]
     out += [row(tr("Hız (token/sn)"), *(x["tps"] for x in st)), row(tr("Toplam token"), *(x["tokens"] for x in st)), row(tr("Maliyet"), *(x["cost"] for x in st))]
@@ -119,19 +154,19 @@ h1{font-size:34px;letter-spacing:-.02em;line-height:1.15}h2{font-size:22px}h3{fo
 table{border-collapse:collapse;width:100%}th,td{padding:9px 14px;border-bottom:1px solid #DDD7CE;text-align:right;font-variant-numeric:tabular-nums}th:first-child{text-align:left}tbody th{font-weight:400}tr:last-child>*{border-bottom:0}.s th{background:#EFEBE4;font-weight:600;text-align:left}.t>*{font-weight:700}
 details{background:#fff;border:1px solid #DDD7CE;border-radius:12px;padding:12px 16px}details+details{margin-top:8px}summary{cursor:pointer;font-weight:600}summary:focus-visible{outline:3px solid #161616;outline-offset:3px}
 .q{margin-top:16px;padding-top:14px;border-top:1px solid #DDD7CE}.q h3{white-space:pre-line;font-weight:500}.a{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:10px}.a>div{background:#F7F5F1;border-radius:9px;padding:10px 12px;font-size:14px}
-pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}.ok{color:#0E5740}.no{color:#8C1D18}.p{white-space:pre-wrap;background:#fff;border-left:3px solid #857D73;padding:10px 14px;margin-top:8px}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}.ok{color:#0E5740}.no{color:#8C1D18}.w{border-left:3px solid #8C1D18;background:#fff;padding:10px 14px}.p{white-space:pre-wrap;background:#fff;border-left:3px solid #857D73;padding:10px 14px;margin-top:8px}
 @media print{body{background:#fff;padding:0}.q{break-inside:avoid}}"""
 
 
 def as_html(race):
     """A single file without scripts. Model answers are untrusted, so every value is escaped."""
     e = lambda v: html.escape(str(v))
-    temperature, extra = race.setup()
+    _, extra = race.setup()
     ranked = sorted(race.models, key=lambda m: -(race.rate(m) if race.rate(m) is not None else -1))
     stats = {m["id"]: race.stats(m) for m in ranked}
     head = "".join(f'<th scope="col">{e(m["label"])}</th>' for m in ranked)
     line = lambda name, f, cls="": f'<tr{cls}><th scope="row">{e(name)}</th>' + "".join(f"<td>{e(f(m))}</td>" for m in ranked) + "</tr>"
-    body, detail = [line(tr("Toplam puan"), race.percent, ' class="t"')], []
+    body, detail = [line(tr("Toplam puan"), race.percent, ' class="t"'), line(tr("Koşullar"), lambda m: ", ".join(race.tags(m)))], []
     for s in race.suites:
         code = f' lang="{e(s["lang"])}"' if s.get("lang") else ""
         body.append(f'<tr class="s"><th scope="rowgroup" colspan="{len(ranked) + 1}"{code}>{e(s["name"])}</th></tr>')
@@ -149,14 +184,15 @@ def as_html(race):
     body.append(f'<tr class="s"><th scope="rowgroup" colspan="{len(ranked) + 1}">{e(tr("Hız ve maliyet"))}</th></tr>')
     body += [line(tr("Hız (token/sn)"), lambda m: stats[m["id"]]["tps"]), line(tr("Toplam token"), lambda m: stats[m["id"]]["tokens"]), line(tr("Maliyet"), lambda m: stats[m["id"]]["cost"])]
     prompt = f'<section><h2>{e(tr("Kendi system prompt’un"))}</h2><p class="p">{e(extra)}</p></section>' if extra else ""
-    heat = f", {tr('Temperature').lower()} {num(temperature, 1)}" if temperature else ""
+    same = f". {tr('Herkes aynı koşulda')}" if race.same else ""
+    warning = f'<p class="w">{e(race.warning())}</p>' if race.warning() else ""
     small = tr("Soru sayısı az. Birkaç soruluk fark şans olabilir. Puanları kurallar verdi, yanılmış olabilirler.")
     few = max((sum(len(g["cases"]) for g in s["groups"]) for s in race.suites), default=0) < 50
     return f"""<!doctype html>
 <html lang="{e(lang.get())}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>{e(race.run["title"])} | Parkur</title><style>{CSS}</style></head>
-<body><main><header><h1>{e(race.run["title"])}</h1><p class="m">{e(race.date())}, Parkur{e(heat)}</p></header>
-<section class="box" tabindex="0" aria-label="{e(tr("Sonuç tablosu"))}"><table><thead><tr><th scope="col">{e(tr("Konu"))}</th>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></section>
+<body><main><header><h1>{e(race.run["title"])}</h1><p class="m">{e(race.date())}, Parkur{e(same)}</p></header>
+{warning}<section class="box" tabindex="0" aria-label="{e(tr("Sonuç tablosu"))}"><table><thead><tr><th scope="col">{e(tr("Konu"))}</th>{head}</tr></thead><tbody>{"".join(body)}</tbody></table></section>
 {f'<p class="m">{e(small)}</p>' if few else ""}{prompt}<section><h2>{e(tr("Cevaplar"))}</h2><div style="margin-top:12px">{"".join(detail)}</div></section></main></body></html>
 """
 

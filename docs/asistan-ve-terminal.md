@@ -44,6 +44,8 @@ Bu örnekler kaynak koddan çalıştırmak için. İndirdiğin uygulamada `uv ru
 
 `prompt.md` dosyanı ve test dosyanı kendi reponda tut. `--min 90` yazarsan bir model yüzde 90'ın altında kaldığında iş başarısız olur.
 
+Colab modellerini adil karşılaştırmak için `--same` ekle. Bu yarışta her Colab modeli düz few-shot prompt ile koşar ve temperature herkes için 0 olur. API modelleri yine kendi chat template'iyle koşar, Parkur bunu sonuçta ayrıca yazar. Asistandan başlatılan yarışta aynı ayar `start_race` aracının `same` parametresidir.
+
 ```yaml
 name: Prompt
 on:
