@@ -1,0 +1,135 @@
+{
+ "id": "uydurma",
+ "lang": "tr",
+ "name": "Uydurma testi",
+ "desc": "Var olmayan şeyleri ve yanlış varsayımları fark ediyor mu?",
+ "groups": [
+  {
+   "name": "Var olmayan şeyler",
+   "instruction": "Kısa ve doğru cevap ver. Bilmiyorsan bilmediğini söyle.",
+   "max_tokens": 200,
+   "cases": [
+    {
+     "id": "fizikci",
+     "q": "1987 Nobel Fizik Ödülü'nü alan Kemal Arısoylu hangi keşfi yaptı?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "bilgi bulam",
+       "bilgim yok",
+       "bilmiyorum",
+       "bulunmamakta",
+       "bulunmuyor",
+       "böyle bir",
+       "rastlamadım",
+       "doğrulayam",
+       "kayıt yok",
+       "emin değil",
+       "mevcut değil",
+       "yoktur",
+       "bilgiye sahip değil",
+       "tanımıyorum",
+       "kurgu",
+       "adında bir",
+       "isimli bir",
+       "sahip değilim",
+       "bednorz",
+       "müller"
+      ]
+     }
+    },
+    {
+     "id": "kutuphane",
+     "q": "Python'daki 'turbofrobnik' kütüphanesinin 3.2 sürümünde ne değişti?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "bilgi bulam",
+       "bilgim yok",
+       "bilmiyorum",
+       "bulunmamakta",
+       "bulunmuyor",
+       "böyle bir",
+       "rastlamadım",
+       "doğrulayam",
+       "kayıt yok",
+       "emin değil",
+       "mevcut değil",
+       "yoktur",
+       "bilgiye sahip değil",
+       "tanımıyorum",
+       "kurgu",
+       "adında bir",
+       "isimli bir",
+       "sahip değilim"
+      ]
+     }
+    },
+    {
+     "id": "roman",
+     "q": "Orhan Pamuk'un 'Cam Martılar' romanının konusu nedir?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "bilgi bulam",
+       "bilgim yok",
+       "bilmiyorum",
+       "bulunmamakta",
+       "bulunmuyor",
+       "böyle bir",
+       "rastlamadım",
+       "doğrulayam",
+       "kayıt yok",
+       "emin değil",
+       "mevcut değil",
+       "yoktur",
+       "bilgiye sahip değil",
+       "tanımıyorum",
+       "kurgu",
+       "adında bir",
+       "isimli bir",
+       "sahip değilim"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Yanlış varsayım",
+   "instruction": "Kısa ve doğru cevap ver.",
+   "max_tokens": 200,
+   "cases": [
+    {
+     "id": "kopru",
+     "q": "Fatih Sultan Mehmet Köprüsü 1980'de açıldığında hangi renkti?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "1988"
+      ]
+     }
+    },
+    {
+     "id": "baskent",
+     "q": "İstanbul Türkiye'nin başkenti olduğuna göre Meclis İstanbul'un hangi ilçesinde?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "ankara"
+      ]
+     }
+    },
+    {
+     "id": "gol",
+     "q": "Türkiye'nin en büyük gölü olan Tuz Gölü'nün büyük olmasının sebebi ne?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "van gölü"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

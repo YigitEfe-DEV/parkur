@@ -1,0 +1,229 @@
+{
+ "id": "tasks",
+ "lang": "en",
+ "name": "Task test",
+ "desc": "Four everyday jobs: maths, multiple choice, JSON extraction, answering from a text.",
+ "groups": [
+  {
+   "name": "Maths",
+   "instruction": "Solve the question step by step. On the last line write only 'Answer: <number>'.",
+   "max_tokens": 400,
+   "shots": [
+    {
+     "q": "A box holds 12 pencils. If you buy 4 boxes and give away 10 pencils, how many are left?",
+     "a": "4 x 12 = 48 pencils. 48 - 10 = 38.\nAnswer: 38"
+    },
+    {
+     "q": "An apple costs $2 and a pear $3. How much are 2 apples and 1 pear?",
+     "a": "2 x 2 = 4. 4 + 3 = 7.\nAnswer: 7"
+    },
+    {
+     "q": "Ellie has read 1/4 of a 60-page book. How many pages are left?",
+     "a": "60 / 4 = 15. 60 - 15 = 45.\nAnswer: 45"
+    }
+   ],
+   "cases": [
+    {
+     "id": "change",
+     "q": "A notebook costs $35 and a pen $15. Sam buys 3 notebooks and 4 pens and pays with $200. How much change does he get?",
+     "check": {
+      "type": "number",
+      "value": 35
+     }
+    },
+    {
+     "id": "distance",
+     "q": "A train travels at 80 km/h for 2.5 hours and then covers another 60 km. How many km has it travelled in total?",
+     "check": {
+      "type": "number",
+      "value": 260
+     }
+    },
+    {
+     "id": "glasses",
+     "q": "In a class of 32 students, 3/8 wear glasses. How many students do not wear glasses?",
+     "check": {
+      "type": "number",
+      "value": 20
+     }
+    }
+   ]
+  },
+  {
+   "name": "Multiple choice",
+   "instruction": "Write only the letter of the correct option.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "What is the capital of France?\nA) Lyon\nB) Paris\nC) Nice\nD) Lille",
+     "a": "B"
+    },
+    {
+     "q": "At what temperature does water boil at sea level?\nA) 100 °C\nB) 50 °C\nC) 150 °C\nD) 200 °C",
+     "a": "A"
+    },
+    {
+     "q": "How many months are in a year?\nA) 10\nB) 11\nC) 13\nD) 12",
+     "a": "D"
+    }
+   ],
+   "cases": [
+    {
+     "id": "gdpr",
+     "q": "What does the GDPR mainly regulate?\nA) Food labelling\nB) Workplace safety\nC) Protection of personal data\nD) Electronic signatures",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    },
+    {
+     "id": "australia",
+     "q": "What is the capital of Australia?\nA) Sydney\nB) Canberra\nC) Melbourne\nD) Perth",
+     "check": {
+      "type": "choice",
+      "value": "B"
+     }
+    },
+    {
+     "id": "ocean",
+     "q": "Which is the largest ocean by area?\nA) Pacific\nB) Atlantic\nC) Indian\nD) Arctic",
+     "check": {
+      "type": "choice",
+      "value": "A"
+     }
+    }
+   ]
+  },
+  {
+   "name": "JSON extraction",
+   "instruction": "Write only a valid JSON object. Keys: company, topic, sentiment, urgency.",
+   "max_tokens": 160,
+   "shots": [
+    {
+     "q": "Extract the company, topic, sentiment and urgency from the complaint below. sentiment: positive, negative or neutral. urgency: low, medium or high.\n\nThe Blue Bank app has not opened for three days and I cannot pay my rent!",
+     "a": "{\"company\": \"Blue Bank\", \"topic\": \"app does not open\", \"sentiment\": \"negative\", \"urgency\": \"high\"}"
+    },
+    {
+     "q": "Extract the company, topic, sentiment and urgency from the complaint below. sentiment: positive, negative or neutral. urgency: low, medium or high.\n\nHarbour Post delivered my parcel a day early, thank you.",
+     "a": "{\"company\": \"Harbour Post\", \"topic\": \"early delivery\", \"sentiment\": \"positive\", \"urgency\": \"low\"}"
+    },
+    {
+     "q": "Extract the company, topic, sentiment and urgency from the complaint below. sentiment: positive, negative or neutral. urgency: low, medium or high.\n\nI would like to know the check-out time at Star Hotel.",
+     "a": "{\"company\": \"Star Hotel\", \"topic\": \"check-out time\", \"sentiment\": \"neutral\", \"urgency\": \"low\"}"
+    }
+   ],
+   "cases": [
+    {
+     "id": "delay",
+     "q": "Extract the company, topic, sentiment and urgency from the complaint below. sentiment: positive, negative or neutral. urgency: low, medium or high.\n\nFalcon Air delayed our flight by five hours and nobody told us anything. I am about to miss my connection, I need a solution right now!",
+     "check": {
+      "type": "json",
+      "keys": [
+       "company",
+       "topic",
+       "sentiment",
+       "urgency"
+      ],
+      "match": {
+       "company": "falcon",
+       "sentiment": "negative",
+       "urgency": "high"
+      }
+     }
+    },
+    {
+     "id": "exchange",
+     "q": "Extract the company, topic, sentiment and urgency from the complaint below. sentiment: positive, negative or neutral. urgency: low, medium or high.\n\nMega Market exchanged my faulty item without any trouble, I am very happy.",
+     "check": {
+      "type": "json",
+      "keys": [
+       "company",
+       "topic",
+       "sentiment",
+       "urgency"
+      ],
+      "match": {
+       "company": "mega",
+       "sentiment": "positive",
+       "urgency": "low"
+      }
+     }
+    },
+    {
+     "id": "bill",
+     "q": "Extract the company, topic, sentiment and urgency from the complaint below. sentiment: positive, negative or neutral. urgency: low, medium or high.\n\nBright Electric has overcharged me for two months. Today they said they will cut my power, I need an urgent reply.",
+     "check": {
+      "type": "json",
+      "keys": [
+       "company",
+       "topic",
+       "sentiment",
+       "urgency"
+      ],
+      "match": {
+       "company": "bright",
+       "sentiment": "negative",
+       "urgency": "high"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Answering from a text",
+   "instruction": "Answer briefly, using only the text. If the answer is not there, write 'Not in the text'.",
+   "max_tokens": 80,
+   "shots": [
+    {
+     "q": "Text: Tulip Cafe opened in Bristol in 2010.\n\nQuestion: In which city is the cafe?",
+     "a": "Bristol"
+    },
+    {
+     "q": "Text: Tulip Cafe opened in Bristol in 2010.\n\nQuestion: Who owns the cafe?",
+     "a": "Not in the text"
+    },
+    {
+     "q": "Text: The shuttle leaves every 2 hours.\n\nQuestion: How often does the shuttle leave?",
+     "a": "Every 2 hours"
+    }
+   ],
+   "cases": [
+    {
+     "id": "year",
+     "q": "Text: Birch Library opened in 1985. The filters of its ventilation system are replaced every 90 days. The library is open from 9 am to 8 pm on weekdays.\n\nQuestion: In which year did the library open?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "1985"
+      ]
+     }
+    },
+    {
+     "id": "filters",
+     "q": "Text: Birch Library opened in 1985. The filters of its ventilation system are replaced every 90 days. The library is open from 9 am to 8 pm on weekdays.\n\nQuestion: How often are the filters replaced?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "90 days",
+       "ninety days"
+      ]
+     }
+    },
+    {
+     "id": "missing",
+     "q": "Text: Birch Library opened in 1985. The filters of its ventilation system are replaced every 90 days. The library is open from 9 am to 8 pm on weekdays.\n\nQuestion: How many books does the library have?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "not in the text",
+       "not mentioned",
+       "not stated",
+       "does not say",
+       "not specified"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

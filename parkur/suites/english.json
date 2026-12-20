@@ -1,0 +1,125 @@
+{
+ "id": "english",
+ "lang": "en",
+ "name": "English knowledge",
+ "desc": "Spelling, irregular forms and idioms.",
+ "groups": [
+  {
+   "name": "Spelling and forms",
+   "instruction": "Write only the requested answer, with no explanation.",
+   "max_tokens": 40,
+   "shots": [
+    {
+     "q": "What is the plural of 'city'?",
+     "a": "cities"
+    },
+    {
+     "q": "What is the past tense of 'write'?",
+     "a": "wrote"
+    }
+   ],
+   "cases": [
+    {
+     "id": "plural",
+     "q": "What is the plural of 'mouse' (the animal)?",
+     "check": {
+      "type": "exact",
+      "any": [
+       "mice"
+      ]
+     }
+    },
+    {
+     "id": "past",
+     "q": "What is the past tense of 'seek'?",
+     "check": {
+      "type": "exact",
+      "any": [
+       "sought"
+      ]
+     }
+    },
+    {
+     "id": "participle",
+     "q": "What is the past participle of 'swim'?",
+     "check": {
+      "type": "exact",
+      "any": [
+       "swum"
+      ]
+     }
+    },
+    {
+     "id": "separate",
+     "q": "Write the correctly spelled one: seperate / separate",
+     "check": {
+      "type": "exact",
+      "any": [
+       "separate"
+      ]
+     }
+    },
+    {
+     "id": "definitely",
+     "q": "Write the correctly spelled one: definitely / definately",
+     "check": {
+      "type": "exact",
+      "any": [
+       "definitely"
+      ]
+     }
+    },
+    {
+     "id": "comparative",
+     "q": "What is the comparative form of 'far' when talking about distance?",
+     "check": {
+      "type": "exact",
+      "any": [
+       "farther",
+       "further",
+       "farther or further",
+       "farther/further"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Idioms",
+   "instruction": "Write only the letter of the correct option.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "What does 'break the ice' mean?\nA) To get angry\nB) To ease the tension when people meet\nC) To fail\nD) To travel",
+     "a": "B"
+    }
+   ],
+   "cases": [
+    {
+     "id": "beans",
+     "q": "What does 'spill the beans' mean?\nA) To reveal a secret\nB) To waste food\nC) To be clumsy\nD) To start cooking",
+     "check": {
+      "type": "choice",
+      "value": "A"
+     }
+    },
+    {
+     "id": "weather",
+     "q": "What does 'under the weather' mean?\nA) Outdoors\nB) Very cold\nC) Slightly ill\nD) In trouble",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    },
+    {
+     "id": "moon",
+     "q": "What does 'once in a blue moon' mean?\nA) Every month\nB) At night\nC) Very sadly\nD) Very rarely",
+     "check": {
+      "type": "choice",
+      "value": "D"
+     }
+    }
+   ]
+  }
+ ]
+}

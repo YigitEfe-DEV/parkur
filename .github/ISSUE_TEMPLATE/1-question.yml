@@ -1,0 +1,14 @@
+name: Suggest a question / Soru öner
+description: The easiest way to contribute, no code needed. Kod bilmeden katkı vermenin en kolay yolu.
+labels: ["test set", "good first issue"]
+body:
+  - type: textarea
+    attributes: {label: "Question / Soru", description: "Exactly as the model should see it. Modele aynen nasıl sorulmalı?"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: "Correct answer / Doğru cevap"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: "Source / Kaynak", description: "How do we know the answer is right? Cevabın doğru olduğunu nereden biliyoruz?"}
+  - type: textarea
+    attributes: {label: "What do models get wrong? / Modeller neyi karıştırıyor?"}

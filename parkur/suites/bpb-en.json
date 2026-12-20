@@ -1,0 +1,30 @@
+{
+ "id": "bpb-en",
+ "lang": "en",
+ "name": "Text prediction (BPB)",
+ "desc": "How well does the model predict English text? Lower is better. Only works with Colab models.",
+ "kind": "bpb",
+ "groups": [
+  {
+   "name": "Texts",
+   "cases": [
+    {
+     "id": "Language",
+     "q": "The question of whether a sentence sounds natural often depends less on grammar than on the small habits of the people who speak it."
+    },
+    {
+     "id": "Culture",
+     "q": "Tea is served throughout the day, from breakfast to late evening conversations, and it is usually the first thing offered to a guest."
+    },
+    {
+     "id": "Law",
+     "q": "The data controller is required to take the necessary technical and organisational measures to prevent the unlawful processing of personal data."
+    },
+    {
+     "id": "Technical",
+     "q": "After receiving the request, the server checks the cache and, if no entry is found, queries the database and returns the result to the user."
+    }
+   ]
+  }
+ ]
+}

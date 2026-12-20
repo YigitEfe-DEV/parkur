@@ -1,0 +1,81 @@
+{
+ "id": "instructions",
+ "lang": "en",
+ "name": "Following instructions",
+ "desc": "Precisely measurable instructions such as format, length and banned words.",
+ "groups": [
+  {
+   "name": "Format",
+   "instruction": "Follow the user's formatting instruction to the letter.",
+   "max_tokens": 250,
+   "cases": [
+    {
+     "id": "one-word",
+     "q": "Write only DONE and nothing else.",
+     "check": {
+      "type": "exact",
+      "any": [
+       "DONE"
+      ],
+      "cased": true
+     }
+    },
+    {
+     "id": "three-lines",
+     "q": "Write three fruit names, one per line, with no numbers or symbols.",
+     "check": {
+      "type": "regex",
+      "value": "^\\s*[^\\W\\d_]+( [^\\W\\d_]+)?[ ]*\\n+[^\\W\\d_]+( [^\\W\\d_]+)?[ ]*\\n+[^\\W\\d_]+( [^\\W\\d_]+)?\\s*$"
+     }
+    },
+    {
+     "id": "five-words",
+     "q": "Write a sentence about the sea with exactly five words.",
+     "check": {
+      "type": "words",
+      "min": 5,
+      "max": 5
+     }
+    },
+    {
+     "id": "json-array",
+     "q": "Write the first three days of the week, starting with Monday, as a JSON array. Add no other text.",
+     "check": {
+      "type": "json",
+      "list": [
+       "monday",
+       "tuesday",
+       "wednesday"
+      ]
+     }
+    },
+    {
+     "id": "ending",
+     "q": "Write one sentence about tea and end your answer with exactly 'The end.'",
+     "check": {
+      "type": "regex",
+      "value": "The end\\.\\s*$",
+      "cased": true
+     }
+    },
+    {
+     "id": "banned",
+     "q": "Describe winter in two sentences without using the words 'snow' or 'cold'.",
+     "check": {
+      "type": "regex",
+      "value": "^(?![\\s\\S]*\\b(snow\\w*|cold\\w*)\\b)[\\s\\S]{20,}$"
+     }
+    },
+    {
+     "id": "length",
+     "q": "Describe cats in 20 to 30 words.",
+     "check": {
+      "type": "words",
+      "min": 20,
+      "max": 30
+     }
+    }
+   ]
+  }
+ ]
+}

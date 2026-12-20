@@ -1,0 +1,30 @@
+{
+ "id": "bpb",
+ "lang": "tr",
+ "name": "Metin tahmini (BPB)",
+ "desc": "Model Türkçe metni ne kadar iyi tahmin ediyor? Düşük değer iyi. Yalnızca Colab modellerinde çalışır.",
+ "kind": "bpb",
+ "groups": [
+  {
+   "name": "Metinler",
+   "cases": [
+    {
+     "id": "Morfoloji",
+     "q": "Çekoslovakyalılaştıramadıklarımızdan mısınız sorusu, Türkçenin eklerle ne kadar uzayabildiğini gösteren en bilinen örnektir."
+    },
+    {
+     "id": "Kültür",
+     "q": "Çay, sabah kahvaltısından akşam sohbetine kadar günün her saatinde ince belli bardakta sunulur ve misafire ikram edilir."
+    },
+    {
+     "id": "Hukuk",
+     "q": "Veri sorumlusu, kişisel verilerin hukuka aykırı olarak işlenmesini önlemek amacıyla gerekli teknik ve idari tedbirleri almakla yükümlüdür."
+    },
+    {
+     "id": "Teknik",
+     "q": "Sunucu isteği aldıktan sonra önbelleği kontrol eder, kayıt bulunamazsa veritabanına bağlanıp sonucu kullanıcıya döndürür."
+    }
+   ]
+  }
+ ]
+}

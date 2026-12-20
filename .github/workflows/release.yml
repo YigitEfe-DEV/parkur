@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --python 3.12 pytest -q
+      - run: uv run --python 3.12 --with pyinstaller pyinstaller --noconfirm parkur.spec
+      - if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/Parkur.app Parkur-macOS.zip
+      - if: runner.os == 'Windows'
+        run: Compress-Archive dist/Parkur Parkur-Windows.zip
+      - if: runner.os == 'Linux'
+        run: tar czf Parkur-Linux.tar.gz -C dist Parkur
+      - run: gh release view ${{ github.ref_name }} || gh release create ${{ github.ref_name }} --draft --title ${{ github.ref_name }} || true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: gh release upload ${{ github.ref_name }} Parkur-* --clobber
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,13 @@
+name: Idea / Fikir
+description: Something you would like to see in Parkur. Parkur'da görmek istediğin bir şey.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    attributes: {label: "What problem does it solve? / Hangi sorunu çözecek?"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: "How should it work? / Nasıl olmalı?"}
+  - type: checkboxes
+    attributes:
+      label: "Contribution / Katkı"
+      options: [{label: "I would like to try building it. Kendim yapmayı denemek isterim."}]

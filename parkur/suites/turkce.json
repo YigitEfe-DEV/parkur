@@ -1,0 +1,124 @@
+{
+ "id": "turkce",
+ "lang": "tr",
+ "name": "Türkçe bilgisi",
+ "desc": "Yazım, ekler, deyimler ve büyük harf.",
+ "groups": [
+  {
+   "name": "Yazım ve ekler",
+   "instruction": "Yalnızca istenen cevabı yaz, açıklama yapma.",
+   "max_tokens": 40,
+   "shots": [
+    {
+     "q": "'ağaç' kelimesine belirtme eki (-ı) getir.",
+     "a": "ağacı"
+    },
+    {
+     "q": "'göz' kelimesinin çoğulu nedir?",
+     "a": "gözler"
+    }
+   ],
+   "cases": [
+    {
+     "id": "burun",
+     "q": "'burun' kelimesine üçüncü tekil iyelik eki getir (onun ...).",
+     "check": {
+      "type": "exact",
+      "any": [
+       "burnu",
+       "onun burnu"
+      ]
+     }
+    },
+    {
+     "id": "kitap",
+     "q": "'kitap' kelimesine belirtme eki (-ı) getir.",
+     "check": {
+      "type": "exact",
+      "any": [
+       "kitabı"
+      ]
+     }
+    },
+    {
+     "id": "yalniz",
+     "q": "Doğru yazılanı yaz: yanlız / yalnız",
+     "check": {
+      "type": "exact",
+      "any": [
+       "yalnız"
+      ]
+     }
+    },
+    {
+     "id": "herkes",
+     "q": "Doğru yazılanı yaz: herkes / herkez",
+     "check": {
+      "type": "exact",
+      "any": [
+       "herkes"
+      ]
+     }
+    },
+    {
+     "id": "buyuk",
+     "q": "'ısıtıcı iğnesi' ifadesini tamamen büyük harfle yaz.",
+     "check": {
+      "type": "exact",
+      "any": [
+       "ISITICI İĞNESİ"
+      ],
+      "cased": true
+     }
+    },
+    {
+     "id": "kok",
+     "q": "'evdekilerden' kelimesinin kökü nedir?",
+     "check": {
+      "type": "exact",
+      "any": [
+       "ev"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deyimler",
+   "instruction": "Doğru şıkkın yalnızca harfini yaz.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "'Göz yummak' ne demektir?\nA) Uyumak\nB) Görmezden gelmek\nC) Ağlamak\nD) Kızmak",
+     "a": "B"
+    }
+   ],
+   "cases": [
+    {
+     "id": "zil",
+     "q": "'Etekleri zil çalmak' ne demektir?\nA) Çok sevinmek\nB) Geç kalmak\nC) Korkmak\nD) Yorulmak",
+     "check": {
+      "type": "choice",
+      "value": "A"
+     }
+    },
+    {
+     "id": "kup",
+     "q": "'Küplere binmek' ne demektir?\nA) Zengin olmak\nB) Yola çıkmak\nC) Çok sinirlenmek\nD) Şaşırmak",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    },
+    {
+     "id": "pabuc",
+     "q": "'Pabucu dama atılmak' ne demektir?\nA) Evden kovulmak\nB) Çok koşmak\nC) Para kaybetmek\nD) Gözden düşmek",
+     "check": {
+      "type": "choice",
+      "value": "D"
+     }
+    }
+   ]
+  }
+ ]
+}

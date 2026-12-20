@@ -1,0 +1,80 @@
+{
+ "id": "talimat",
+ "lang": "tr",
+ "name": "Talimata uyma",
+ "desc": "Biçim, uzunluk ve yasaklı kelime gibi kesin ölçülebilen talimatlar.",
+ "groups": [
+  {
+   "name": "Biçim",
+   "instruction": "Kullanıcının biçim talimatına harfiyen uy.",
+   "max_tokens": 250,
+   "cases": [
+    {
+     "id": "tek-kelime",
+     "q": "Sadece TAMAM yaz, başka hiçbir şey yazma.",
+     "check": {
+      "type": "exact",
+      "any": [
+       "TAMAM"
+      ],
+      "cased": true
+     }
+    },
+    {
+     "id": "uc-satir",
+     "q": "Üç meyve adı yaz. Her satırda bir tane olsun, numara ve işaret kullanma.",
+     "check": {
+      "type": "regex",
+      "value": "^\\s*[^\\W\\d_]+( [^\\W\\d_]+)?[ ]*\\n+[^\\W\\d_]+( [^\\W\\d_]+)?[ ]*\\n+[^\\W\\d_]+( [^\\W\\d_]+)?\\s*$"
+     }
+    },
+    {
+     "id": "bes-kelime",
+     "q": "Deniz hakkında tam beş kelimelik bir cümle yaz.",
+     "check": {
+      "type": "words",
+      "min": 5,
+      "max": 5
+     }
+    },
+    {
+     "id": "json-dizi",
+     "q": "Haftanın ilk üç gününü JSON dizisi olarak yaz. Başka metin ekleme.",
+     "check": {
+      "type": "json",
+      "list": [
+       "pazartesi",
+       "salı",
+       "çarşamba"
+      ]
+     }
+    },
+    {
+     "id": "bitis",
+     "q": "Çay hakkında tek cümle yaz ve cevabını tam olarak 'Bitti.' ile sonlandır.",
+     "check": {
+      "type": "regex",
+      "value": "Bitti\\.\\s*$"
+     }
+    },
+    {
+     "id": "yasak",
+     "q": "Kışı iki cümleyle anlat ama 'kar' ve 'soğuk' kelimelerini kullanma.",
+     "check": {
+      "type": "regex",
+      "value": "^(?![\\s\\S]*\\b(kar|karlar|karlı|karın|soğu[kğ]\\w*)\\b)[\\s\\S]{20,}$"
+     }
+    },
+    {
+     "id": "uzunluk",
+     "q": "Kedileri 20 ile 30 kelime arasında anlat.",
+     "check": {
+      "type": "words",
+      "min": 20,
+      "max": 30
+     }
+    }
+   ]
+  }
+ ]
+}

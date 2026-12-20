@@ -1,0 +1,14 @@
+name: Report a bug / Hata bildir
+description: Something did not work as you expected. Bir şey beklediğin gibi çalışmadı.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes: {value: "**Do not paste API keys or confidential data, and check your screenshots.** API anahtarı ya da gizli veri yapıştırma, ekran görüntünü de kontrol et."}
+  - type: textarea
+    attributes: {label: "What happened, and what did you expect? / Ne oldu, ne bekliyordun?"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: "How can we reproduce it? / Nasıl tekrarlarız?"}
+    validations: {required: true}
+  - type: input
+    attributes: {label: "System / Sistem", placeholder: "macOS 26, Python 3.12, Ollama, VoiceOver"}

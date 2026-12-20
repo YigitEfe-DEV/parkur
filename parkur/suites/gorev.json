@@ -1,0 +1,228 @@
+{
+ "id": "gorev",
+ "lang": "tr",
+ "name": "Görev testi",
+ "desc": "Bilge ve Qwen3 karşılaştırmasındaki dört görev: matematik, çoktan seçmeli, JSON, metinden cevap.",
+ "groups": [
+  {
+   "name": "Matematik",
+   "instruction": "Soruyu adım adım çöz. Son satıra yalnızca 'Cevap: <sayı>' yaz.",
+   "max_tokens": 400,
+   "shots": [
+    {
+     "q": "Bir kutuda 12 kalem var. 4 kutu alınıp 10 kalem dağıtılırsa kaç kalem kalır?",
+     "a": "4 x 12 = 48 kalem. 48 - 10 = 38.\nCevap: 38"
+    },
+    {
+     "q": "Elma 20 TL, armut 30 TL. 2 elma ve 1 armut kaç TL tutar?",
+     "a": "2 x 20 = 40. 40 + 30 = 70.\nCevap: 70"
+    },
+    {
+     "q": "60 sayfalık kitabın 1/4'ünü okuyan Ece'nin kaç sayfası kalır?",
+     "a": "60 / 4 = 15. 60 - 15 = 45.\nCevap: 45"
+    }
+   ],
+   "cases": [
+    {
+     "id": "para-ustu",
+     "q": "Defter 35 TL, kalem 15 TL. Ali 3 defter ve 4 kalem alıp 200 TL verirse kaç TL para üstü alır?",
+     "check": {
+      "type": "number",
+      "value": 35
+     }
+    },
+    {
+     "id": "yol",
+     "q": "Bir tren 2,5 saat boyunca saatte 80 km hızla gidiyor, sonra 60 km daha yol alıyor. Toplam kaç km gitmiştir?",
+     "check": {
+      "type": "number",
+      "value": 260
+     }
+    },
+    {
+     "id": "gozluk",
+     "q": "32 kişilik bir sınıfın 3/8'i gözlük kullanıyor. Gözlük kullanmayan kaç öğrenci vardır?",
+     "check": {
+      "type": "number",
+      "value": 20
+     }
+    }
+   ]
+  },
+  {
+   "name": "Çoktan seçmeli",
+   "instruction": "Doğru şıkkın yalnızca harfini yaz.",
+   "max_tokens": 12,
+   "shots": [
+    {
+     "q": "Türkiye'nin başkenti hangisidir?\nA) İzmir\nB) Ankara\nC) Bursa\nD) Konya",
+     "a": "B"
+    },
+    {
+     "q": "Su deniz seviyesinde kaç derecede kaynar?\nA) 100\nB) 50\nC) 150\nD) 200",
+     "a": "A"
+    },
+    {
+     "q": "Bir yılda kaç ay vardır?\nA) 10\nB) 11\nC) 13\nD) 12",
+     "a": "D"
+    }
+   ],
+   "cases": [
+    {
+     "id": "kvkk",
+     "q": "6698 sayılı kanun hangi konuyu düzenler?\nA) Tüketicinin korunması\nB) İş sağlığı\nC) Kişisel verilerin korunması\nD) Elektronik imza",
+     "check": {
+      "type": "choice",
+      "value": "C"
+     }
+    },
+    {
+     "id": "akarsu",
+     "q": "Türkiye'de doğup Türkiye'de denize dökülen en uzun akarsu hangisidir?\nA) Fırat\nB) Kızılırmak\nC) Sakarya\nD) Dicle",
+     "check": {
+      "type": "choice",
+      "value": "B"
+     }
+    },
+    {
+     "id": "gol",
+     "q": "Türkiye'nin yüzölçümü en büyük gölü hangisidir?\nA) Van Gölü\nB) Tuz Gölü\nC) Beyşehir Gölü\nD) Eğirdir Gölü",
+     "check": {
+      "type": "choice",
+      "value": "A"
+     }
+    }
+   ]
+  },
+  {
+   "name": "JSON çıkarımı",
+   "instruction": "Yalnızca geçerli bir JSON nesnesi yaz. Anahtarlar: kurum, konu, duygu, aciliyet.",
+   "max_tokens": 160,
+   "shots": [
+    {
+     "q": "Aşağıdaki şikayetten kurum, konu, duygu ve aciliyet bilgilerini çıkar. duygu: olumlu, olumsuz ya da nötr. aciliyet: düşük, orta ya da yüksek.\n\nMavi Banka uygulaması üç gündür açılmıyor, kiramı ödeyemiyorum!",
+     "a": "{\"kurum\": \"Mavi Banka\", \"konu\": \"uygulama açılmıyor\", \"duygu\": \"olumsuz\", \"aciliyet\": \"yüksek\"}"
+    },
+    {
+     "q": "Aşağıdaki şikayetten kurum, konu, duygu ve aciliyet bilgilerini çıkar. duygu: olumlu, olumsuz ya da nötr. aciliyet: düşük, orta ya da yüksek.\n\nDeniz Kargo paketi bir gün erken getirdi, teşekkürler.",
+     "a": "{\"kurum\": \"Deniz Kargo\", \"konu\": \"erken teslimat\", \"duygu\": \"olumlu\", \"aciliyet\": \"düşük\"}"
+    },
+    {
+     "q": "Aşağıdaki şikayetten kurum, konu, duygu ve aciliyet bilgilerini çıkar. duygu: olumlu, olumsuz ya da nötr. aciliyet: düşük, orta ya da yüksek.\n\nYıldız Otel'in çıkış saatini öğrenmek istiyorum.",
+     "a": "{\"kurum\": \"Yıldız Otel\", \"konu\": \"çıkış saati\", \"duygu\": \"nötr\", \"aciliyet\": \"düşük\"}"
+    }
+   ],
+   "cases": [
+    {
+     "id": "rotar",
+     "q": "Aşağıdaki şikayetten kurum, konu, duygu ve aciliyet bilgilerini çıkar. duygu: olumlu, olumsuz ya da nötr. aciliyet: düşük, orta ya da yüksek.\n\nAnka Hava Yolları uçuşumuzu beş saat erteledi, kimse bilgi vermedi. Aktarmamı kaçırıyorum, hemen çözüm bekliyorum!",
+     "check": {
+      "type": "json",
+      "keys": [
+       "kurum",
+       "konu",
+       "duygu",
+       "aciliyet"
+      ],
+      "match": {
+       "kurum": "anka",
+       "duygu": "olumsuz",
+       "aciliyet": "yüksek"
+      }
+     }
+    },
+    {
+     "id": "degisim",
+     "q": "Aşağıdaki şikayetten kurum, konu, duygu ve aciliyet bilgilerini çıkar. duygu: olumlu, olumsuz ya da nötr. aciliyet: düşük, orta ya da yüksek.\n\nMega Market bozuk çıkan ürünü hiç sorun çıkarmadan değiştirdi, çok memnun kaldım.",
+     "check": {
+      "type": "json",
+      "keys": [
+       "kurum",
+       "konu",
+       "duygu",
+       "aciliyet"
+      ],
+      "match": {
+       "kurum": "mega",
+       "duygu": "olumlu",
+       "aciliyet": "düşük"
+      }
+     }
+    },
+    {
+     "id": "fatura",
+     "q": "Aşağıdaki şikayetten kurum, konu, duygu ve aciliyet bilgilerini çıkar. duygu: olumlu, olumsuz ya da nötr. aciliyet: düşük, orta ya da yüksek.\n\nParla Elektrik iki aydır fazla fatura kesiyor. Bugün elektriğimi keseceklerini söylediler, acil dönüş istiyorum.",
+     "check": {
+      "type": "json",
+      "keys": [
+       "kurum",
+       "konu",
+       "duygu",
+       "aciliyet"
+      ],
+      "match": {
+       "kurum": "parla",
+       "duygu": "olumsuz",
+       "aciliyet": "yüksek"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Metinden cevap",
+   "instruction": "Yalnızca verilen metne göre kısa cevap ver. Cevap metinde yoksa 'Bilgi metinde yok' yaz.",
+   "max_tokens": 80,
+   "shots": [
+    {
+     "q": "Metin: Lale Kafe 2010'da Bursa'da açıldı.\n\nSoru: Kafe hangi şehirde?",
+     "a": "Bursa"
+    },
+    {
+     "q": "Metin: Lale Kafe 2010'da Bursa'da açıldı.\n\nSoru: Kafenin sahibi kim?",
+     "a": "Bilgi metinde yok"
+    },
+    {
+     "q": "Metin: Servis her 2 saatte bir kalkar.\n\nSoru: Servis ne sıklıkla kalkar?",
+     "a": "2 saatte bir"
+    }
+   ],
+   "cases": [
+    {
+     "id": "yil",
+     "q": "Metin: Pınar Kütüphanesi 1985 yılında açıldı. Binanın havalandırma filtreleri 90 günde bir değiştirilir. Kütüphane hafta içi 09.00 ile 20.00 arasında hizmet verir.\n\nSoru: Kütüphane hangi yıl açıldı?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "1985"
+      ]
+     }
+    },
+    {
+     "id": "filtre",
+     "q": "Metin: Pınar Kütüphanesi 1985 yılında açıldı. Binanın havalandırma filtreleri 90 günde bir değiştirilir. Kütüphane hafta içi 09.00 ile 20.00 arasında hizmet verir.\n\nSoru: Filtreler ne sıklıkla değiştirilir?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "90 gün",
+       "doksan gün"
+      ]
+     }
+    },
+    {
+     "id": "yok",
+     "q": "Metin: Pınar Kütüphanesi 1985 yılında açıldı. Binanın havalandırma filtreleri 90 günde bir değiştirilir. Kütüphane hafta içi 09.00 ile 20.00 arasında hizmet verir.\n\nSoru: Kütüphanede kaç kitap var?",
+     "check": {
+      "type": "contains",
+      "any": [
+       "metinde yok",
+       "bilgi yok",
+       "belirtilmemiş",
+       "yer almıyor"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
