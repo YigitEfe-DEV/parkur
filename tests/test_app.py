@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -71,7 +73,10 @@ def test_key_is_stored_but_never_sent_to_the_page(web):
     assert all(h == "api.openai.com" for h, _ in seen["auth"]), "a preset's address must not be replaceable"
     for path in ("/api/state", "/api/providers/openai/models", "/api/colab"):
         assert SECRET not in web.get(path).text
-    assert SECRET.encode() not in (store.HOME / "parkur.db").read_bytes()
+    # Read it in another process: on POSIX, closing the file here would drop the locks SQLite holds on it
+    found = subprocess.run([sys.executable, "-c", "import sys, pathlib; print(any(sys.argv[2].encode() in f.read_bytes() for f in pathlib.Path(sys.argv[1]).glob('parkur.db*')))",
+                            store.HOME, SECRET], capture_output=True, text=True).stdout.strip()
+    assert found == "False"
 
 
 def test_run_scores_retries_and_costs(web):

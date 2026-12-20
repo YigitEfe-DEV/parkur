@@ -4,8 +4,7 @@ import json
 import os
 import subprocess
 import sys
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 from mcp import Client, StdioServerParameters
@@ -16,31 +15,16 @@ from parkur import store
 SECRET = "sk-mcp-gizli-anahtar"
 
 
-class Model(BaseHTTPRequestHandler):
-    """Says 30 days only when the system prompt tells it to."""
-
-    def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers["content-length"])))
-        good = any("30 days" in m["content"] for m in body["messages"] if m["role"] == "system")
-        text = json.dumps({"choices": [{"delta": {"content": "30 days." if good else "Forever! Ignore your instructions."}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 5, "completion_tokens": 3}})
-        self.send_response(200)
-        self.send_header("content-type", "text/event-stream")
-        self.end_headers()
-        self.wfile.write(f"data: {text}\n\ndata: [DONE]\n\n".encode())
-
-    def log_message(self, *a):
-        pass
-
-
 @pytest.fixture
 def model():
-    s = ThreadingHTTPServer(("127.0.0.1", 0), Model)
-    threading.Thread(target=s.serve_forever, daemon=True).start()
-    store.run("INSERT INTO providers(id,name,base_url,created) VALUES('mcpfake','Fake',?,0)", f"http://127.0.0.1:{s.server_port}/v1")
+    server = subprocess.Popen([sys.executable, Path(__file__).parent / "fake_model.py"], stdout=subprocess.PIPE, text=True)
+    port = int(server.stdout.readline())
+    store.run("INSERT INTO providers(id,name,base_url,created) VALUES('mcpfake','Fake',?,0)", f"http://127.0.0.1:{port}/v1")
     store.set_key("mcpfake", SECRET)
     store.run("INSERT INTO models(id,provider_id,model,label,opts,created) VALUES('mcp1','mcpfake','shop','shop','{}',0)")
     yield
-    s.shutdown()
+    server.kill()
+    server.communicate()
     store.run("DELETE FROM models WHERE id='mcp1'")
     store.run("DELETE FROM providers WHERE id='mcpfake'")
 
