@@ -60,7 +60,7 @@ async def _race(a):
         if p.suffix[1:].lower() not in export.FORMATS:
             raise ValueError(tr("{0}: dosya uzantısı html, csv, md ya da json olmalı.", p.name))
     models, tests = [_model(m) for m in a.model], [_test(t) for t in a.test]
-    rid = engine.start(models, tests, a.temperature, extra)
+    rid = engine.start(models, tests, a.temperature, extra, a.same)
     task, shown = engine.tasks[rid], 0
     try:
         while not task.done():
@@ -82,6 +82,8 @@ async def _race(a):
     race = export.Race(run | {"config": json.loads(run["config"])}, rows)
     for p in outputs:
         p.write_text(export.FORMATS[p.suffix[1:].lower()](race), "utf-8", newline="")
+    if warning := race.warning():
+        print(warning + "\n", file=sys.stderr)
     low, errors = [], sum(r["score"] is None for r in rows)
     width = max(len(m["label"]) for m in race.models)
     for m in sorted(race.models, key=lambda m: -(race.rate(m) or 0)):
@@ -118,7 +120,8 @@ def main(argv):
     r.add_argument("-p", "--prompt", metavar="FILE", help=tr("system prompt’un olduğu dosya"))
     r.add_argument("-o", "--output", metavar="FILE", action="append", default=[], help=tr("rapor: html, csv, md ya da json, tekrarlanabilir"))
     r.add_argument("--min", type=float, metavar="0-100", help=tr("her modelin alması gereken en düşük yüzde"))
-    r.add_argument("--temperature", type=float, default=0.0)
+    r.add_argument("--temperature", type=float, default=0.0, help=tr("API modelleri için, Colab modelleri her zaman greedy koşar"))
+    r.add_argument("--same", action="store_true", help=tr("herkes aynı koşulda: Colab modelleri düz prompt ile koşar, temperature herkes için 0 olur"))
     a = p.parse_args(argv)
     try:
         return _list(a) if a.command == "list" else asyncio.run(_race(a))

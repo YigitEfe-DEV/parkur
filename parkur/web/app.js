@@ -149,13 +149,14 @@ async function raceView() {
   const qlangs = [...new Set(S.suites.map(s => s.lang).filter(Boolean))], ql = qlangs.includes(mem.get('qlang', LANG)) ? mem.get('qlang', LANG) : 'en', shown = S.suites.filter(s => !s.lang || s.lang === ql);
   const picked = pickSaved('race', 2), chosen = new Set(mem.get('suites-' + ql, [shown[0].id]).filter(i => shown.some(s => s.id === i)));
   const temp = el('input', { type: 'number', min: 0, max: 2, step: .1, value: mem.get('temp', 0), style: 'width:90px', oninput() { mem.set('temp', +temp.value); } }), extra = el('textarea', { rows: 3, value: mem.get('extra', ''), placeholder: t('Örneğin: Sen bankamızın asistanısın. Yalnızca Türkçe ve kibar cevap ver.'), oninput() { mem.set('extra', extra.value); } });
+  const same = el('input', { type: 'checkbox', checked: mem.get('same', false), 'aria-describedby': 'same-d', onchange() { mem.set('same', same.checked); temp.disabled = same.checked; } }); temp.disabled = same.checked;
   const info = el('span.mut', { role: 'status' }), start = el('button.btn.pri', {}, t('Yarışı başlat'));
   const upd = () => {
     mem.set('race', [...picked]); mem.set('suites-' + ql, [...chosen]);
     const n = shown.filter(s => chosen.has(s.id)).reduce((a, s) => a + s.groups.reduce((b, g) => b + g.cases.length, 0), 0);
     info.textContent = t('{0} model, {1} soru', picked.size, n); start.disabled = !picked.size || !n;
   };
-  start.onclick = busy(start, t('Başlıyor'), async () => { location.hash = 'yaris/' + (await api('runs', 'POST', { models: [...picked], suites: [...chosen], temperature: +temp.value, extra: extra.value })).id; });
+  start.onclick = busy(start, t('Başlıyor'), async () => { location.hash = 'yaris/' + (await api('runs', 'POST', { models: [...picked], suites: [...chosen], temperature: +temp.value, extra: extra.value, same: same.checked })).id; });
   const card = s => {
     const n = s.groups.reduce((b, g) => b + g.cases.length, 0), id = 's-' + s.id, box = el('input', { type: 'checkbox', id, checked: chosen.has(s.id), 'aria-describedby': id + '-d', onchange() { box.checked ? chosen.add(s.id) : chosen.delete(s.id); c.classList.toggle('on', box.checked); upd(); } });
     const more = el('button.link.sm', { 'aria-expanded': 'false', 'aria-controls': id + '-q', onclick() { more.setAttribute('aria-expanded', c.classList.toggle('open')); } }, el('span.sr', { lang: s.lang || LANG }, s.name + ', '), t('{0} soru', n));
@@ -168,7 +169,8 @@ async function raceView() {
   upd();
   return el('.pad', {}, el('.head', {}, h1(t('Yarış')), track()), el('section', { style: 'display:grid;gap:9px' }, el('h2', {}, t('Kim koşuyor?')), el('.row.wrap', {}, chips(picked, 8, upd), el('a.link.sm', { href: '#modeller' }, t('Model ekle')))),
     el('section', { style: 'display:grid;gap:9px' }, el('.row.wrap', {}, el('h2', {}, t('Hangi testler?')), el('.seg.grow', { role: 'group', 'aria-label': t('Soru dili') }, qlangs.map(k => el('button' + (k === ql ? '.on' : ''), { lang: k, 'aria-pressed': k === ql, onclick() { mem.set('qlang', k); go(); } }, langs[k] || k))), el('button.btn.s', { onclick: () => ownSuite() }, t('Kendi setini ekle'))), el('ul.suites', {}, shown.map(card))),
-    el('details.box.in.set', { open: !!(mem.get('extra', '') || mem.get('temp', 0)) }, el('summary', {}, t('Yarış ayarları')), el('.two', { style: 'margin-top:12px' }, el('label.f', {}, t('Kendi system prompt’un'), extra, el('span.mut.sm', { style: 'font-weight:400' }, t('Her sorunun başına eklenir. Kendi prompt’unun guardrail ve görev sonuçlarını nasıl değiştirdiğini böyle ölçersin.'))), el('label.f', {}, t('Temperature'), temp, el('span.mut.sm', { style: 'font-weight:400' }, t('0 en tutarlı sonucu verir. Colab modelleri hep 0 ile çalışır.'))))),
+    el('details.box.in.set', { open: !!(mem.get('extra', '') || mem.get('temp', 0) || mem.get('same', false)) }, el('summary', {}, t('Yarış ayarları')), el('.two', { style: 'margin-top:12px' }, el('label.f', {}, t('Kendi system prompt’un'), extra, el('span.mut.sm', { style: 'font-weight:400' }, t('Her sorunun başına eklenir. Kendi prompt’unun guardrail ve görev sonuçlarını nasıl değiştirdiğini böyle ölçersin.'))), el('label.f', {}, t('Temperature'), temp, el('span.mut.sm', { style: 'font-weight:400' }, t('API modellerinde geçerli, 0 en tutarlı sonucu verir. Colab modelleri her zaman greedy koşar.')))),
+      el('div', { style: 'margin-top:12px' }, el('label.row.sm', { style: 'font-weight:600' }, same, t('Herkes aynı koşulda')), el('p.mut.sm', { id: 'same-d' }, t('Colab modelleri bu yarışta base kutusuna bakılmadan düz few-shot prompt ile koşar, temperature herkes için 0 olur. API modellerinin chat template’i ve donanımı değiştirilemez, sonuç sayfası bunu ayrıca belirtir.')))),
     el('.bar.row', {}, start, info));
 }
 function dialog(title, ...kids) { const d = el('dialog', { onclose: () => d.remove(), 'aria-labelledby': 'dlg' }, el('form', { onsubmit: e => e.preventDefault() }, el('h2', { id: 'dlg', tabIndex: -1 }, title), el('.err', { role: 'alert' }), kids)); document.body.append(d); d.showModal(); return d; }
@@ -212,7 +214,7 @@ async function runView(id) {
       const all = [...track.querySelectorAll('button')], i = all.indexOf(document.activeElement), to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
       if (to == null || !all[to]) return; e.preventDefault(); all.forEach((b, k) => { b.tabIndex = k === to ? 0 : -1; }); all[to].focus();
     } }), p = el('.pct.num'), sp = el('.spd.sm.mut.num', { style: 'text-align:right' });
-    return [m.id, { track, p, sp, node: el('li.lane', { c: m.color, style: `view-transition-name:lane-${m.id}` }, el('div', {}, el('.row', {}, el('i.dot'), el('h2.cut', { title: m.model }, m.label)), el('.mut.sub', { style: 'padding-left:16px' }, source(m) || m.provider_id)), track, p, sp) }];
+    return [m.id, { track, p, sp, node: el('li.lane', { c: m.color, style: `view-transition-name:lane-${m.id}` }, el('div', {}, el('.row', {}, el('i.dot'), el('h2.cut', { title: m.model }, m.label)), el('.mut.sub', { style: 'padding-left:16px' }, source(m) || m.provider_id), run.conditions?.[m.id] && el('ul.tags', { 'aria-label': t('Koşullar') }, run.conditions[m.id].map(x => el('li', {}, x)))), track, p, sp) }];
   }));
   const jump = r => { const x = q(r); hit = x.key; open.add(x.s.id + '/' + x.g.name); drawTable(); const c = $('.case.hit'); scrollTo_(c, 'center'); $('.q', c)?.focus({ preventScroll: true }); };
   const drawLane = (m, fresh = 0) => {
@@ -270,7 +272,7 @@ async function runView(id) {
   };
   leave = () => { alive = false; clearTimeout(timer); };
   take(run.results); sort(); head(); drawTable(); if (run.status === 'running') timer = setTimeout(poll, 400);
-  return el('.pad', {}, el('.row.wrap', {}, el('div.grow', {}, h1(run.title), status, (cfg.setup?.temperature || cfg.setup?.extra) && el('p.mut.sm.cut', { title: cfg.setup.extra }, [cfg.setup.temperature && t('Temperature') + ' ' + nf(cfg.setup.temperature, 1), cfg.setup.extra && t('Kendi system prompt’un') + ': ' + cfg.setup.extra.slice(0, 90)].filter(Boolean).join('. '))), act), lanes, table, note);
+  return el('.pad', {}, el('.row.wrap', {}, el('div.grow', {}, h1(run.title), status, (cfg.setup?.same || cfg.setup?.extra) && el('p.mut.sm.cut', { title: cfg.setup.extra }, [cfg.setup.same && t('Herkes aynı koşulda'), cfg.setup.extra && t('Kendi system prompt’un') + ': ' + cfg.setup.extra.slice(0, 90)].filter(Boolean).join('. '))), act), run.warning && el('p.warn.sm', {}, run.warning), lanes, table, note);
 }
 
 /* ---------- Tokenizer */

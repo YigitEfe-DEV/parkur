@@ -68,3 +68,43 @@ def test_suites_travel_as_files():
 def test_broken_files_are_refused(bad):
     with pytest.raises(ValueError):
         engine.import_suite(bad)
+
+
+def fair(models, **setup):
+    cfg = {"models": models, "suites": [], "setup": {"temperature": 0, "extra": "", **setup}}
+    return export.Race({"title": "x", "created": 1797700000, "finished": 1797700060, "status": "done", "config": cfg}, [])
+
+
+def colab(mid, **opts):
+    return {"id": mid, "label": mid, "model": "a/" + mid, "provider_id": "colab", "opts": {"quant": "4bit", "rep": 1.0, "base": False} | opts}
+
+
+def api(mid):
+    return {"id": mid, "label": mid, "model": mid, "provider_id": "openai", "opts": {"thinking": False}}
+
+
+def test_conditions_of_old_races_are_worked_out():
+    r = fair([colab("bilge", base=True), colab("qwen")], temperature=0.7)
+    assert [r.cond(m)["prompt"] for m in r.models] == ["plain", "chat"]
+    assert all(r.cond(m)["temperature"] is None for m in r.models), "Colab never samples"
+    assert "prompt" in r.warning() and "decoding" not in r.warning()
+    assert r.tags(r.models[0]) == ["Düz prompt", "4-bit", "Greedy"]
+
+
+def test_same_conditions_and_what_cannot_be_equalized(code):
+    r = fair([colab("bilge", base=True), colab("qwen"), api("gpt")], same=True)
+    assert {r.cond(m)["prompt"] for m in r.models[:2]} == {"plain"}
+    w = r.warning()
+    assert "gpt" in w and "bilge" not in w and ("Farklı olan" if code == "tr" else "Different") not in w
+    assert fair([colab("a"), api("b")], temperature=0.7).warning().count("decoding") == 1
+    assert "repetition penalty" in fair([colab("a"), colab("b", rep=1.05)]).warning()
+    assert fair([api("a"), api("b")], temperature=0.7).warning() == "" and fair([colab("a")]).warning() == ""
+
+
+def test_reports_show_the_conditions(code):
+    r = fair([colab("bilge", base=True), colab("qwen", rep=1.05)])
+    md, page, data = export.as_markdown(r), export.as_html(r), json.loads(export.as_json(r))
+    word = "Koşullar" if code == "tr" else "Conditions"
+    assert word in md and word in page and ("1,05" if code == "tr" else "1.05") in md
+    assert ("> " in md) and 'class="w"' in page and data["warning"]
+    assert data["models"][0]["conditions"]["prompt"] == "plain" and data["same_conditions"] is False

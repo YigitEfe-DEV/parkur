@@ -82,6 +82,7 @@ async def _api_model(run_id, m, todo, setup):
 
 async def _colab_model(run_id, m, todo, setup):
     opts = json.loads(m["opts"])
+    plain = bool(opts.get("base") or setup.get("same"))
     for kind in ("generate", "bpb"):
         part = [t for t in todo if (t[0].get("kind") == "bpb") == (kind == "bpb")]
         if not part:
@@ -91,8 +92,8 @@ async def _colab_model(run_id, m, todo, setup):
             i = f"{s['id']}/{c['id']}"
             index[i] = (s, g, c)
             items.append({"id": i, "text": c["q"]} if kind == "bpb" else
-                         {"id": i, "messages": None if opts.get("base") else to_messages(g, c, setup["extra"]), "prompt": to_prompt(s, g, c, setup["extra"]),
-                          "max_tokens": g.get("max_tokens", 512), "stop": ["\n" + labels(s.get("lang") or lang.get())[0]] if opts.get("base") else None})
+                         {"id": i, "messages": None if plain else to_messages(g, c, setup["extra"]), "prompt": to_prompt(s, g, c, setup["extra"]),
+                          "max_tokens": g.get("max_tokens", 512), "stop": ["\n" + labels(s.get("lang") or lang.get())[0]] if plain else None})
 
         def got(r):
             if r.get("id") not in index:
@@ -115,10 +116,24 @@ async def _colab_model(run_id, m, todo, setup):
             _save(run_id, m["id"], s["id"], c["id"], None, "", why, {})
 
 
-def start(model_ids, suite_ids, temperature=0.0, extra=""):
-    setup = {"temperature": float(temperature or 0), "extra": str(extra or "").strip()[:8000]}
+def conditions(m, setup):
+    """What a model really ran with. Races from before this was recorded get it worked out from the model options."""
+    if "cond" in m:
+        return m["cond"]
+    o = m.get("opts") or {}
+    if m["provider_id"] == "colab":  # Colab never samples: the same question always gets the same answer
+        return {"prompt": "plain" if o.get("base") or setup.get("same") else "chat", "quant": o.get("quant", "4bit"),
+                "rep": float(o.get("rep") or 1), "temperature": None}
+    return {"prompt": "chat", "quant": None, "rep": None, "temperature": float(setup.get("temperature") or 0)}
+
+
+def start(model_ids, suite_ids, temperature=0.0, extra="", same=False):
+    """same: every Colab model gets the plain prompt and nobody samples, so only the models differ."""
+    setup = {"temperature": float(temperature or 0), "extra": str(extra or "").strip()[:8000], "same": bool(same)}
     if not 0 <= setup["temperature"] <= 2:
         raise ValueError(tr("Temperature 0 ile 2 arasında olmalı."))
+    if setup["same"]:
+        setup["temperature"] = 0.0
     models = [m for i in dict.fromkeys(model_ids) if (m := store.one("SELECT * FROM models WHERE id=?", i))]
     chosen = [s for i in dict.fromkeys(suite_ids) if (s := suite(i))]
     plan = {}
@@ -132,6 +147,8 @@ def start(model_ids, suite_ids, temperature=0.0, extra=""):
     cfg = {"models": [{k: m[k] for k in ("id", "provider_id", "model", "label", "color")} |
                       {"opts": json.loads(m["opts"]), "total": len(plan[m["id"]])} for m in models],
            "suites": chosen, "setup": setup}
+    for m in cfg["models"]:
+        m["cond"] = conditions(m, setup)
     title = tr("{0} ve {1}", chosen[0]["name"], chosen[1]["name"]) if len(chosen) > 1 else chosen[0]["name"]
     title += f" +{len(chosen) - 2}" if len(chosen) > 2 else ""
     store.run("INSERT INTO runs(id,title,config,status,note,created,finished,beat) VALUES(?,?,?,?,?,?,?,?)", rid, title,

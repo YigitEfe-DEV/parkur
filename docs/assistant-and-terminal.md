@@ -44,6 +44,8 @@ These examples run from the source. In the downloaded app, replace `uv run parku
 
 Keep `prompt.md` and your test file in your repository. With `--min 90`, the job fails when a model scores below 90 percent.
 
+To compare Colab models fairly, add `--same`. Every Colab model then gets the plain few-shot prompt, and temperature is 0 for all models. API models still use their own chat template, and Parkur notes that in the results. From an assistant, the same switch is the `same` parameter of `start_race`.
+
 ```yaml
 name: Prompt
 on:

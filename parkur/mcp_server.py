@@ -103,10 +103,12 @@ def create_test(name: str, questions: list[dict[str, str]], instruction: str = "
 
 
 @app.tool()
-async def start_race(models: list[str], tests: list[str], system_prompt: str = "", temperature: float = 0.0, confirmed: bool = False) -> dict:
+async def start_race(models: list[str], tests: list[str], system_prompt: str = "", temperature: float = 0.0, same: bool = False, confirmed: bool = False) -> dict:
     """Ask the chosen models every question of the chosen tests. Returns at once with a race_id; read the outcome with race_result.
 
     system_prompt is put in front of every question, so this is where the user's own prompt goes.
+    temperature applies to API models; Colab models always decode greedily.
+    same: for a fair comparison, give every Colab model the plain few-shot prompt and use temperature 0 for everyone.
     confirmed: set it only after the user agreed to a race of more than 300 requests.
     """
     ms, ts = _models(models), _tests(tests)
@@ -114,7 +116,7 @@ async def start_race(models: list[str], tests: list[str], system_prompt: str = "
     if n > LIMIT and not confirmed:
         raise ValueError(f"This race needs {n} requests on the user's account. Ask them first, then call again with confirmed=true.")
     lang.set(next((s["lang"] for s in ts if s.get("lang")), "") or _language("".join(c["q"] for s in ts for _, c in engine.cases(s))))
-    rid = engine.start([m["id"] for m in ms], [s["id"] for s in ts], temperature, system_prompt)
+    rid = engine.start([m["id"] for m in ms], [s["id"] for s in ts], temperature, system_prompt, same)
     return {"race_id": rid, "requests": n, "next": "Call race_result. The user can watch it live in the Parkur app."}
 
 
@@ -135,8 +137,8 @@ async def race_result(race_id: str, wait_seconds: int = 45, include_correct: boo
     answers = [{"model": m["label"], "test": s["name"], "topic": g["name"], "question": _short(c["q"], 400), "result": race.verdict(r), "why": r["reason"], "answer": _short(r["output"]), "answer_id": r["id"]}
                for s in race.suites for g, c in engine.cases(s) for m in race.models
                if (r := race.by.get((m["id"], s["id"], c["id"]))) and s.get("kind") != "bpb" and (include_correct or not r["score"])]
-    return {"status": race.run["status"], "answered": len(race.by), "of": total,
-            "scores": [{"model": m["label"], "correct": race.percent(m), **race.stats(m)} for m in sorted(race.models, key=lambda m: -(race.rate(m) or 0))],
+    return {"status": race.run["status"], "answered": len(race.by), "of": total, **({"warning": w} if (w := race.warning()) else {}),
+            "scores": [{"model": m["label"], "correct": race.percent(m), "conditions": race.tags(m), **race.stats(m)} for m in sorted(race.models, key=lambda m: -(race.rate(m) or 0))],
             "topics": [{"test": s["name"], "topic": g["name"], **{m["label"]: race.cell(m, s, g) for m in race.models}} for s in race.suites for g in s["groups"]],
             "answers" if include_correct else "problems": answers[:60], **({"left_out": len(answers) - 60} if len(answers) > 60 else {})}
 

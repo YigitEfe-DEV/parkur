@@ -261,7 +261,7 @@ def runs():
 
 @app.post("/api/runs")
 async def new_run(b: dict):
-    return {"id": engine.start(b.get("models", []), b.get("suites", []), b.get("temperature", 0), b.get("extra", ""))}
+    return {"id": engine.start(b.get("models", []), b.get("suites", []), b.get("temperature", 0), b.get("extra", ""), bool(b.get("same")))}
 
 
 @app.get("/api/runs/{rid}")
@@ -275,7 +275,11 @@ async def get_run(rid: str, after: int = 0):
         x["stats"] = json.loads(x["stats"])
     if r["note"] == "closed":
         r["note"] = tr("Uygulama kapandığı için yarım kaldı.")
-    return r | {"config": json.loads(r["config"]) if not after else None, "results": res, "colab": colab.state["busy"]}
+    cfg, more = json.loads(r["config"]), {}
+    if not after:
+        race = export.Race(r | {"config": cfg}, [])
+        more = {"config": cfg, "conditions": {m["id"]: race.tags(m) for m in race.models}, "warning": race.warning()}
+    return r | {"config": None, "results": res, "colab": colab.state["busy"]} | more
 
 
 @app.post("/api/runs/{rid}/stop")
