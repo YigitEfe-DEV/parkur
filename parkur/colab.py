@@ -143,7 +143,7 @@ async def _exec(code, on_mark):
         if f"session '{SESSION}' not found" in tail.lower():
             _gpu(None)
         if "gated" in tail.lower() or "401 client" in tail.lower() or "403 client" in tail.lower():
-            raise ColabError(tr("Bu model izin istiyor. Hugging Face'teki sayfasında koşulları kabul et ve Modeller sayfasından Hugging Face'i bağla."))
+            raise ColabError(tr("Bu model gated. Hugging Face'teki sayfasında koşulları kabul et ve Modeller sayfasından Hugging Face'i bağla."))
         raise ColabError(f"Colab: {last.strip()[:300]}")
 
 
@@ -162,7 +162,7 @@ async def _send_hf_token():
             f.write(key)
         rc, _ = await _call("upload", "-s", SESSION, tmp, "/content/parkur-hf", timeout=60)
         if rc:
-            _log(tr("Hugging Face anahtarı Colab'a gönderilemedi, izin isteyen modeller açılmayabilir."))
+            _log(tr("Hugging Face token'ı Colab'a gönderilemedi, gated modeller açılmayabilir."))
     finally:
         os.unlink(tmp)
 

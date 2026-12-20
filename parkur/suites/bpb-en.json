@@ -1,7 +1,7 @@
 {
  "id": "bpb-en",
  "lang": "en",
- "name": "Text prediction (BPB)",
+ "name": "Bits-per-byte (BPB)",
  "desc": "How well does the model predict English text? Lower is better. Only works with Colab models.",
  "kind": "bpb",
  "groups": [

@@ -123,7 +123,7 @@ def _explain(status, raw):
     except (ValueError, AttributeError, IndexError):
         msg = ""
     lead = {401: tr("Anahtar geçersiz ya da süresi dolmuş"), 402: tr("Kredi yetersiz"), 403: tr("Bu işlem için izin yok"),
-            404: tr("Model ya da adres bulunamadı"), 429: tr("Hız sınırına takıldı"), 503: tr("Model şu an dolu")}.get(status) or tr("Hata {0}", status)
+            404: tr("Model ya da adres bulunamadı"), 429: tr("Rate limit’e takıldı"), 503: tr("Model şu an dolu")}.get(status) or tr("Hata {0}", status)
     return f"{lead}. {msg[:240]}".strip()
 
 

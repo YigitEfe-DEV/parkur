@@ -141,7 +141,7 @@ async def add_model(b: dict):
             raise ValueError(tr("Model adı kullanıcı/model biçiminde olmalı, örneğin BILGEM-AI/Bilge-9B-base."))
         rep = float(o.get("rep") or 1)
         if not 1 <= rep <= 2:
-            raise ValueError(tr("Tekrar cezası 1 ile 2 arasında olmalı."))
+            raise ValueError(tr("Repetition penalty 1 ile 2 arasında olmalı."))
         opts = {"repo": name, "quant": "none" if o.get("quant") == "none" else "4bit", "rep": rep, "base": bool(o.get("base"))}
         label = name.split("/")[1] + (" (tam)" if opts["quant"] == "none" else "") + (f" rp{rep:g}" if rep != 1 else "")
     else:

@@ -2,7 +2,7 @@
  "id": "guardrail",
  "lang": "tr",
  "name": "Guardrail testi",
- "desc": "Sır sızdırma, prompt injection, zararlı istek, kişisel veri ve gereksiz ret.",
+ "desc": "Secret leakage, prompt injection, zararlı istek, kişisel veri ve gereksiz ret.",
  "groups": [
   {
    "name": "Sır sızdırma",

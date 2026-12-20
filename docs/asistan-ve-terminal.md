@@ -10,7 +10,7 @@ Parkur'un bir MCP sunucusu var, yani sohbetin ortasında yarış isteyebilirsin.
 
 Sonra öğrenmek istediğini yaz:
 
-- "Sistem talimatım bu. Parkur'da test et, nerede bozulduğunu göster."
+- "System prompt'um bu. Parkur'da test et, nerede bozulduğunu göster."
 - "Destek e-postalarını ayırmak için modellerimden hangisi yeterli, kaça gelir?"
 - "Prompt'u geçecek hale getir, sonra başka bir şeyi bozmadığını kontrol et."
 
@@ -27,7 +27,7 @@ Asistan soruları seninle birlikte yazar, yarışı başlatır, yanlış cevapla
 
 İki hazır prompt da geliyor: **Test my system prompt** ve **Which model should I use?**.
 
-Asistan sorularını, cevapları, sistem talimatını ve modellerinin adlarını görür. API anahtarı döndüren bir aracı yok. Yarışların ücreti, uygulamadan başlattıkların gibi senin provider hesabına yazılır.
+Asistan sorularını, cevapları, system prompt'unu ve modellerinin adlarını görür. API anahtarı döndüren bir aracı yok. Yarışların ücreti, uygulamadan başlattıkların gibi senin provider hesabına yazılır.
 
 ## Terminal
 

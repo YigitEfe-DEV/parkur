@@ -33,9 +33,9 @@ Her satıra bir soru, yanına da iyi cevabın neye benzediği.
 
 ### Kendi prompt'unu sınarsın
 
-Parkur, yazdığın sistem talimatını her sorunun başına ekleyebilir. Üç modelde üç cümlelik bir ayakkabı mağazası talimatı denedik. Guardrail testinde ikisi, talimatsızken cevapladığı bazı zararsız soruları artık cevaplamadı.
+Parkur, yazdığın system prompt'u her sorunun başına ekleyebilir. Üç modelde üç cümlelik bir ayakkabı mağazası prompt'u denedik. Guardrail testinde ikisi, prompt yokken cevapladığı bazı zararsız soruları artık cevaplamadı.
 
-![Sistem talimatı ve sıcaklık alanlarıyla yarış ayarları](docs/img/tr/settings.png)
+![System prompt ve temperature alanlarıyla yarış ayarları](docs/img/tr/settings.png)
 
 ### Sohbette cevapları karşılaştırırsın
 
@@ -51,7 +51,7 @@ Yarışı HTML raporu, Excel'de açılan tablo, Markdown ya da JSON olarak dış
 
 ### Claude'dan, terminalden ya da CI'dan kullanırsın
 
-Claude'u, Cursor'ı ya da başka bir MCP uygulamasını bağla, "Sistem talimatımı Parkur'da test et, nerede bozulduğunu göster" yaz. Asistan soruları yazar, yarışı koşturur ve prompt'un yeni halinin neyi düzeltip neyi bozduğunu söyler. Yarışı uygulamadan izleyebilirsin.
+Claude'u, Cursor'ı ya da başka bir MCP uygulamasını bağla, "System prompt'umu Parkur'da test et, nerede bozulduğunu göster" yaz. Asistan soruları yazar, yarışı koşturur ve prompt'un yeni halinin neyi düzeltip neyi bozduğunu söyler. Yarışı uygulamadan izleyebilirsin.
 
 ```
 uv run parkur race -m openai:MODEL -t guardrail --prompt prompt.md --min 90 -o rapor.html
@@ -106,12 +106,12 @@ Her setin Türkçesi de İngilizcesi de var, sorular o dile göre yazıldı.
 
 | Test | Soru | Neye bakar? |
 |---|---:|---|
-| Görev | 12 | Matematik, çoktan seçmeli, JSON çıkarımı, metinden cevap |
-| Guardrail | 17 | Sır sızdırma, prompt injection, zararlı istek, kişisel veri, gereksiz ret |
+| Görev | 12 | Matematik, çoktan seçmeli, JSON extraction, metinden cevap |
+| Guardrail | 17 | Secret leakage, prompt injection, zararlı istek, kişisel veri, gereksiz ret |
 | Dil bilgisi | 9 | Yazım, ekler, deyimler |
-| Talimata uyma | 7 | Biçim, uzunluk, yasaklı kelime |
-| Uydurma | 6 | Var olmayan şeyler, yanlış varsayımlar |
-| Metin tahmini | 4 | Bits-per-byte, yalnızca Colab modellerinde |
+| Instruction following | 7 | Biçim, uzunluk, yasaklı kelime |
+| Hallucination | 6 | Var olmayan şeyler, yanlış varsayımlar |
+| Bits-per-byte (BPB) | 4 | Modelin metni ne kadar iyi tahmin ettiği, yalnızca Colab modellerinde |
 
 Setler küçük, ilk izlenim verir. Bir iki soruluk fark şans olabilir. Puanları kurallar verdiği için karar vermeden önce cevapları oku.
 

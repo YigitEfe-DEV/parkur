@@ -71,7 +71,7 @@ async def _api_model(run_id, m, todo, setup):
                                            max_tokens=g.get("max_tokens", 512) + 64, thinking=bool(opts.get("thinking")))
             v, why = scoring.score(c["check"], text)
             if not v and st.get("finish") == "length":
-                why += tr(" (cevap uzunluk sınırında kesildi)")
+                why += tr(" (cevap max token sınırında kesildi)")
             _save(run_id, m["id"], s["id"], c["id"], v, text, why, st)
         except providers.ProviderError as e:
             _save(run_id, m["id"], s["id"], c["id"], None, "", str(e), {})
@@ -118,7 +118,7 @@ async def _colab_model(run_id, m, todo, setup):
 def start(model_ids, suite_ids, temperature=0.0, extra=""):
     setup = {"temperature": float(temperature or 0), "extra": str(extra or "").strip()[:8000]}
     if not 0 <= setup["temperature"] <= 2:
-        raise ValueError(tr("Sıcaklık 0 ile 2 arasında olmalı."))
+        raise ValueError(tr("Temperature 0 ile 2 arasında olmalı."))
     models = [m for i in dict.fromkeys(model_ids) if (m := store.one("SELECT * FROM models WHERE id=?", i))]
     chosen = [s for i in dict.fromkeys(suite_ids) if (s := suite(i))]
     plan = {}
@@ -127,7 +127,7 @@ def start(model_ids, suite_ids, temperature=0.0, extra=""):
         plan[m["id"]] = [(s, g, c) for s in chosen for g, c in cases(s) if s.get("kind") != "bpb" or is_colab]
     models = [m for m in models if plan[m["id"]]]
     if not models:
-        raise ValueError(tr("Seçimde çalışacak bir şey yok. Metin tahmini testi yalnızca Colab modellerinde çalışır."))
+        raise ValueError(tr("Seçimde çalışacak bir şey yok. Bits-per-byte testi yalnızca Colab modellerinde çalışır."))
     rid = uuid.uuid4().hex[:12]
     cfg = {"models": [{k: m[k] for k in ("id", "provider_id", "model", "label", "color")} |
                       {"opts": json.loads(m["opts"]), "total": len(plan[m["id"]])} for m in models],

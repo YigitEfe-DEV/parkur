@@ -1,7 +1,7 @@
 {
  "id": "instructions",
  "lang": "en",
- "name": "Following instructions",
+ "name": "Instruction following",
  "desc": "Precisely measurable instructions such as format, length and banned words.",
  "groups": [
   {

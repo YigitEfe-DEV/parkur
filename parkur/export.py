@@ -104,9 +104,9 @@ def as_markdown(race):
     temperature, extra = race.setup()
     out = [f"# {race.run['title']}", "", f"{race.date()}, Parkur", ""]
     if temperature:
-        out += [f"{tr('Sıcaklık')}: {num(temperature, 1)}", ""]
+        out += [f"{tr('Temperature')}: {num(temperature, 1)}", ""]
     if extra:
-        out += [f"{tr('Kendi sistem talimatın')}:", "", *("> " + x for x in extra.splitlines()), ""]
+        out += [f"{tr('Kendi system prompt’un')}:", "", *("> " + x for x in extra.splitlines()), ""]
     out += [row(tr("Konu"), *(m["label"] for m in race.models)), "|---|" + "---:|" * len(race.models), row(tr("Toplam puan"), *map(race.percent, race.models))]
     out += [row(f"{s['name']}: {g['name']}", *(race.cell(m, s, g) for m in race.models)) for s in race.suites for g in s["groups"]]
     st = [race.stats(m) for m in race.models]
@@ -148,8 +148,8 @@ def as_html(race):
             detail.append(f'<details><summary{code}>{e(s["name"])}: {e(g["name"])}</summary>{"".join(items)}</details>')
     body.append(f'<tr class="s"><th scope="rowgroup" colspan="{len(ranked) + 1}">{e(tr("Hız ve maliyet"))}</th></tr>')
     body += [line(tr("Hız (token/sn)"), lambda m: stats[m["id"]]["tps"]), line(tr("Toplam token"), lambda m: stats[m["id"]]["tokens"]), line(tr("Maliyet"), lambda m: stats[m["id"]]["cost"])]
-    prompt = f'<section><h2>{e(tr("Kendi sistem talimatın"))}</h2><p class="p">{e(extra)}</p></section>' if extra else ""
-    heat = f", {tr('Sıcaklık').lower()} {num(temperature, 1)}" if temperature else ""
+    prompt = f'<section><h2>{e(tr("Kendi system prompt’un"))}</h2><p class="p">{e(extra)}</p></section>' if extra else ""
+    heat = f", {tr('Temperature').lower()} {num(temperature, 1)}" if temperature else ""
     small = tr("Soru sayısı az. Birkaç soruluk fark şans olabilir. Puanları kurallar verdi, yanılmış olabilirler.")
     few = max((sum(len(g["cases"]) for g in s["groups"]) for s in race.suites), default=0) < 50
     return f"""<!doctype html>

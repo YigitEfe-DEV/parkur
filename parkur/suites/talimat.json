@@ -1,8 +1,8 @@
 {
  "id": "talimat",
  "lang": "tr",
- "name": "Talimata uyma",
- "desc": "Biçim, uzunluk ve yasaklı kelime gibi kesin ölçülebilen talimatlar.",
+ "name": "Instruction following",
+ "desc": "Biçim, uzunluk ve yasaklı kelime gibi kesin ölçülebilen instruction’lar.",
  "groups": [
   {
    "name": "Biçim",

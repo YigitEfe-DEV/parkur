@@ -115,7 +115,7 @@ def main(argv):
     r = sub.add_parser("race", help=tr("yarış başlat"), epilog=tr("Çıkış kodu: 0 geçti, 1 puan --min altında, 2 cevap alınamadı ya da komut hatalı."))
     r.add_argument("-m", "--model", action="append", required=True, help=tr("kadrodaki ad ya da provider:model, tekrarlanabilir"))
     r.add_argument("-t", "--test", action="append", required=True, help=tr("test adı ya da JSON dosyası, tekrarlanabilir"))
-    r.add_argument("-p", "--prompt", metavar="FILE", help=tr("sistem talimatının olduğu dosya"))
+    r.add_argument("-p", "--prompt", metavar="FILE", help=tr("system prompt’un olduğu dosya"))
     r.add_argument("-o", "--output", metavar="FILE", action="append", default=[], help=tr("rapor: html, csv, md ya da json, tekrarlanabilir"))
     r.add_argument("--min", type=float, metavar="0-100", help=tr("her modelin alması gereken en düşük yüzde"))
     r.add_argument("--temperature", type=float, default=0.0)

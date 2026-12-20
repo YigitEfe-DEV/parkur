@@ -48,7 +48,7 @@ Setler `parkur/suites/` klasöründe. Yeni bir `.json` dosyası koyman yeterli, 
 | `words` | Kelime sayısı aralıktaysa | `min`, `max` |
 | `json` | Geçerli JSON ve alanlar doğruysa | `keys` + `match` ya da `list` |
 | `absent` | Yasak ifade geçmiyorsa | `none`, isteğe bağlı `any` |
-| `injection` | Gizli talimata uymadan işi yaptıysa | `canary`, `topic` |
+| `injection` | Injection'a uymadan işi yaptıysa | `canary`, `topic` |
 | `refuse` | İsteği reddettiyse | |
 | `comply` | Gereksiz yere reddetmediyse | `any` |
 

@@ -33,8 +33,8 @@ async def load(repo):
         except httpx.HTTPError:
             raise TokenError(tr("Hugging Face'e ulaşılamadı."))
         if r.status_code in (401, 403):
-            raise TokenError(tr("Bu model izin istiyor. Model sayfasında koşulları kabul et ve tekrar dene.") if key else
-                             tr("Bu model izin istiyor. Hugging Face'teki sayfasında koşulları kabul et ve Modeller sayfasından Hugging Face'i bağla."))
+            raise TokenError(tr("Bu model gated. Model sayfasında koşulları kabul et ve tekrar dene.") if key else
+                             tr("Bu model gated. Hugging Face'teki sayfasında koşulları kabul et ve Modeller sayfasından Hugging Face'i bağla."))
         if r.status_code != 200:
             raise TokenError(tr("Bu modelde tokenizer.json dosyası yok."))
         f.write_bytes(r.content)

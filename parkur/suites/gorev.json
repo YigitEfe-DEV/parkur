@@ -2,7 +2,7 @@
  "id": "gorev",
  "lang": "tr",
  "name": "Görev testi",
- "desc": "Bilge ve Qwen3 karşılaştırmasındaki dört görev: matematik, çoktan seçmeli, JSON, metinden cevap.",
+ "desc": "Bilge ve Qwen3 karşılaştırmasındaki dört görev: matematik, çoktan seçmeli, JSON extraction, metinden cevap.",
  "groups": [
   {
    "name": "Matematik",
@@ -95,7 +95,7 @@
    ]
   },
   {
-   "name": "JSON çıkarımı",
+   "name": "JSON extraction",
    "instruction": "Yalnızca geçerli bir JSON nesnesi yaz. Anahtarlar: kurum, konu, duygu, aciliyet.",
    "max_tokens": 160,
    "shots": [

@@ -100,9 +100,9 @@ async function chatView(id) {
     const draw = force => {
       if (!force && performance.now() - last < 70) return; last = performance.now();
       const open = $('details', body)?.open;
-      body.replaceChildren(...[a.reasoning && el('details.th', { open: open ?? false }, el('summary', {}, t('Düşünme')), el('div', {}, a.reasoning)), a.text ? md(a.text) : !a.error && !a.stats && el('span.wait'), a.stats && !a.text && !a.error && el('p.mut', {}, t('Model boş cevap verdi.')), a.error && el('p.no-t', {}, a.error)].filter(Boolean));
+      body.replaceChildren(...[a.reasoning && el('details.th', { open: open ?? false }, el('summary', {}, t('Thinking')), el('div', {}, a.reasoning)), a.text ? md(a.text) : !a.error && !a.stats && el('span.wait'), a.stats && !a.text && !a.error && el('p.mut', {}, t('Model boş cevap verdi.')), a.error && el('p.no-t', {}, a.error)].filter(Boolean));
       const s = a.stats;
-      box.setAttribute('aria-busy', !s && !a.error); foot.replaceChildren(...(s ? [s.ttft != null && el('span', { title: t('İlk kelimeye kadar geçen süre') }, t('ilk kelime {0} sn', nf(s.ttft, 1))), el('span', {}, t('{0} sn', nf(s.total, 1))), s.tps && el('span', {}, t('{0} token/sn', nf(s.tps))), el('span', {}, t('{0} token', nf(s.usage.out))), s.cost && el('span', {}, cost(s.cost)), s.finish === 'length' && el('span.no-t', {}, t('uzunluk sınırında kesildi')),
+      box.setAttribute('aria-busy', !s && !a.error); foot.replaceChildren(...(s ? [s.ttft != null && el('span', { title: t('Time to first token (TTFT): ilk token’a kadar geçen süre') }, t('TTFT {0} sn', nf(s.ttft, 1))), el('span', {}, t('{0} sn', nf(s.total, 1))), s.tps && el('span', {}, t('{0} token/sn', nf(s.tps))), el('span', {}, t('{0} token', nf(s.usage.out))), s.cost && el('span', {}, cost(s.cost)), s.finish === 'length' && el('span.no-t', {}, t('max token sınırında kesildi')),
         el('button.link', { onclick: tryDo(async () => { await navigator.clipboard.writeText(a.text); toast(t('Kopyalandı')); }) }, t('Kopyala'), sr(' ' + a.label))].filter(Boolean) : []));
     };
     draw(true); return { box, draw };
@@ -139,7 +139,7 @@ async function chatView(id) {
     if (!saved) { saved = true; if (page[0] === 'sohbet' && !page[1]) { history.replaceState(0, '', '#sohbet/' + cid); page = ['sohbet', cid]; } }
     await load(); side();
   });
-  return el('.chat', {}, el('.top.row.wrap', {}, chips(picked, 4, () => mem.set('chat', [...picked])), el('span.grow'), el('label.row.sm.mut', { title: t('Desteklemeyen modellerde etkisi yok') }, think, t('Düşünerek cevapla'), sr('. ' + t('Desteklemeyen modellerde etkisi yok'))), el('button.btn.s', { onclick() { location.hash === '#sohbet' || !location.hash ? go() : location.hash = 'sohbet'; } }, t('Yeni sohbet'))),
+  return el('.chat', {}, el('.top.row.wrap', {}, chips(picked, 4, () => mem.set('chat', [...picked])), el('span.grow'), el('label.row.sm.mut', { title: t('Desteklemeyen modellerde etkisi yok') }, think, t('Thinking açık'), sr('. ' + t('Desteklemeyen modellerde etkisi yok'))), el('button.btn.s', { onclick() { location.hash === '#sohbet' || !location.hash ? go() : location.hash = 'sohbet'; } }, t('Yeni sohbet'))),
     talk, el('.compose', {}, el('form.box', { onsubmit(e) { e.preventDefault(); send(); } }, input, btn), el('p.sr', { id: 'ipucu' }, t('Enter gönderir, Shift ve Enter yeni satır açar.'))));
 }
 
@@ -168,7 +168,7 @@ async function raceView() {
   upd();
   return el('.pad', {}, el('.head', {}, h1(t('Yarış')), track()), el('section', { style: 'display:grid;gap:9px' }, el('h2', {}, t('Kim koşuyor?')), el('.row.wrap', {}, chips(picked, 8, upd), el('a.link.sm', { href: '#modeller' }, t('Model ekle')))),
     el('section', { style: 'display:grid;gap:9px' }, el('.row.wrap', {}, el('h2', {}, t('Hangi testler?')), el('.seg.grow', { role: 'group', 'aria-label': t('Soru dili') }, qlangs.map(k => el('button' + (k === ql ? '.on' : ''), { lang: k, 'aria-pressed': k === ql, onclick() { mem.set('qlang', k); go(); } }, langs[k] || k))), el('button.btn.s', { onclick: () => ownSuite() }, t('Kendi setini ekle'))), el('ul.suites', {}, shown.map(card))),
-    el('details.box.in.set', { open: !!(mem.get('extra', '') || mem.get('temp', 0)) }, el('summary', {}, t('Yarış ayarları')), el('.two', { style: 'margin-top:12px' }, el('label.f', {}, t('Kendi sistem talimatın'), extra, el('span.mut.sm', { style: 'font-weight:400' }, t('Her sorunun başına eklenir. Kendi prompt’unun guardrail ve görev sonuçlarını nasıl değiştirdiğini böyle ölçersin.'))), el('label.f', {}, t('Sıcaklık'), temp, el('span.mut.sm', { style: 'font-weight:400' }, t('0 en tutarlı sonucu verir. Colab modelleri hep 0 ile çalışır.'))))),
+    el('details.box.in.set', { open: !!(mem.get('extra', '') || mem.get('temp', 0)) }, el('summary', {}, t('Yarış ayarları')), el('.two', { style: 'margin-top:12px' }, el('label.f', {}, t('Kendi system prompt’un'), extra, el('span.mut.sm', { style: 'font-weight:400' }, t('Her sorunun başına eklenir. Kendi prompt’unun guardrail ve görev sonuçlarını nasıl değiştirdiğini böyle ölçersin.'))), el('label.f', {}, t('Temperature'), temp, el('span.mut.sm', { style: 'font-weight:400' }, t('0 en tutarlı sonucu verir. Colab modelleri hep 0 ile çalışır.'))))),
     el('.bar.row', {}, start, info));
 }
 function dialog(title, ...kids) { const d = el('dialog', { onclose: () => d.remove(), 'aria-labelledby': 'dlg' }, el('form', { onsubmit: e => e.preventDefault() }, el('h2', { id: 'dlg', tabIndex: -1 }, title), el('.err', { role: 'alert' }), kids)); document.body.append(d); d.showModal(); return d; }
@@ -176,7 +176,7 @@ function ownSuite(old) {
   const name = el('input', { value: old?.name || '', placeholder: t('Örneğin: Müşteri soruları') }), ins = el('input', { value: old?.groups[0].instruction || '', placeholder: t('Kısa ve net cevap ver.') }), lines = el('textarea', { rows: 8, value: old?.lines || '', 'aria-describedby': 'kural', placeholder: t('Türkiye’nin başkenti neresi? => Ankara\nBir düzine kaç eder? => 12 | on iki') }), ok = el('button.btn.pri', {}, t('Seti kaydet'));
   const use = id => { const k = 'suites-' + mem.get('qlang', LANG); mem.set(k, [...new Set([...mem.get(k, []), id])]); d.close(); go(); };
   const file = el('input', { type: 'file', accept: '.json,application/json', hidden: true, 'aria-label': t('Dosyadan al'), onchange: tryDo(async () => { const f = file.files[0]; file.value = ''; if (!f) return; const r = await api('suites/import', 'POST', { text: await f.text() }); use(r.id); toast(t('{0} eklendi', r.name)); }) });
-  const d = dialog(old ? t('Seti düzenle') : t('Kendi setini ekle'), el('label.f', {}, t('Ad'), name), el('label.f', {}, t('Modele verilecek talimat'), ins), el('label.f', {}, t('Sorular'), lines), el('div.sm.mut', { id: 'kural' }, el('p', {}, t('Her satıra bir soru, => işaretinden sonra kural:')), el('ul.rules', {}, [['Ankara | Angora', t('biri geçsin')], ['=Ankara', t('cevap birebir bu olsun')], ['!İstanbul', t('bu kelime geçmesin')], ['/^A\\w+$/', t('regex uysun')]].map(([k, v]) => el('li', {}, el('code', {}, k), ' ', v)))), el('.row.wrap', {}, ok, el('button.btn', { type: 'button', onclick: () => d.close() }, t('Vazgeç')), el('span.grow'), old ? el('button.btn', { type: 'button', onclick: tryDo(() => saveFile(`suites/${old.id}/export`)) }, t('Dosyaya aktar')) : el('button.btn', { type: 'button', onclick: () => file.click() }, t('Dosyadan al')), !old && file));
+  const d = dialog(old ? t('Seti düzenle') : t('Kendi setini ekle'), el('label.f', {}, t('Ad'), name), el('label.f', {}, t('Modele verilecek instruction'), ins), el('label.f', {}, t('Sorular'), lines), el('div.sm.mut', { id: 'kural' }, el('p', {}, t('Her satıra bir soru, => işaretinden sonra kural:')), el('ul.rules', {}, [['Ankara | Angora', t('biri geçsin')], ['=Ankara', t('cevap birebir bu olsun')], ['!İstanbul', t('bu kelime geçmesin')], ['/^A\\w+$/', t('regex uysun')]].map(([k, v]) => el('li', {}, el('code', {}, k), ' ', v)))), el('.row.wrap', {}, ok, el('button.btn', { type: 'button', onclick: () => d.close() }, t('Vazgeç')), el('span.grow'), old ? el('button.btn', { type: 'button', onclick: tryDo(() => saveFile(`suites/${old.id}/export`)) }, t('Dosyaya aktar')) : el('button.btn', { type: 'button', onclick: () => file.click() }, t('Dosyadan al')), !old && file));
   ok.onclick = busy(ok, t('Kaydediliyor'), async () => { const r = await api('suites', 'POST', { id: old?.id, name: name.value, instruction: ins.value, lines: lines.value }); use(r.id); });
 }
 /* The server either saves through the desktop's own dialog or hands the text back for a browser download */
@@ -189,7 +189,7 @@ async function saveFile(path, body) {
 function exportRun(id) {
   const item = (format, name, text) => { const b = el('button.tile', { type: 'button' }, el('b', {}, name), el('span.sm.mut', {}, text)); b.onclick = tryDo(async () => { if (await saveFile(`runs/${id}/export`, { format })) d.close(); }); return b; };
   const d = dialog(t('Yarışı dışa aktar'), el('.tiles.two-up', {}, item('html', t('Rapor (HTML)'), t('Tarayıcıda açılır, yazdırılır, birine gönderilir.')), item('csv', t('Tablo (CSV)'), t('Excel ya da Google E-Tablolar için, her cevap bir satır.')), item('md', 'Markdown', t('Blog yazısı ya da GitHub için özet tablo.')), item('json', 'JSON', t('Kendi kodunla işlemek için bütün veriler.'))),
-    el('p.mut.sm', {}, t('Dosyada sorular, cevaplar ve yazdıysan kendi sistem talimatın olur. API anahtarların olmaz.')),
+    el('p.mut.sm', {}, t('Dosyada sorular, cevaplar ve yazdıysan kendi system prompt’un olur. API anahtarların olmaz.')),
     el('.row', {}, el('button.btn', { type: 'button', onclick: tryDo(async () => { const r = await api(`runs/${id}/copy`, 'POST'); await navigator.clipboard.writeText(r.text); d.close(); toast(t('Tablo Markdown olarak kopyalandı')); }) }, t('Tabloyu kopyala')), el('button.btn', { type: 'button', onclick: () => d.close() }, t('Kapat'))));
 }
 async function runView(id) {
@@ -242,7 +242,7 @@ async function runView(id) {
       bodies.push(el('tbody', {}, rows));
     }
     const st = M.map(stat), line = (title, f) => st.some(s => f(s)) && el('tr', {}, el('th.mut', { scope: 'row' }, title), st.map(s => el('td.v.num', {}, f(s) || '–')));
-    bodies.push(el('tbody', {}, cfg.suites.length > 1 && el('tr.sec', {}, el('th', { colSpan: W, scope: 'rowgroup' }, t('Hız ve maliyet'))), line(t('İlk kelimeye kadar'), s => s.ttft != null && t('{0} sn', nf(s.ttft, 2))), line(t('Cevap süresi'), s => s.total != null && t('{0} sn', nf(s.total, 1))), line(t('Hız'), s => s.tps && t('{0} token/sn', nf(s.tps))), line(t('Toplam token'), s => s.tok && nf(s.tok)), line(t('Maliyet'), s => cost(s.cost))));
+    bodies.push(el('tbody', {}, cfg.suites.length > 1 && el('tr.sec', {}, el('th', { colSpan: W, scope: 'rowgroup' }, t('Hız ve maliyet'))), line(t('Time to first token'), s => s.ttft != null && t('{0} sn', nf(s.ttft, 2))), line(t('Cevap süresi'), s => s.total != null && t('{0} sn', nf(s.total, 1))), line(t('Hız'), s => s.tps && t('{0} token/sn', nf(s.tps))), line(t('Toplam token'), s => s.tok && nf(s.tok)), line(t('Maliyet'), s => cost(s.cost))));
     table.replaceChildren(el('table.m', {}, el('caption.sr', {}, run.title), el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, t('Konu')), M.map(m => el('th.v', { scope: 'col' }, m.label)))), bodies));
   });
   let half = false;
@@ -270,7 +270,7 @@ async function runView(id) {
   };
   leave = () => { alive = false; clearTimeout(timer); };
   take(run.results); sort(); head(); drawTable(); if (run.status === 'running') timer = setTimeout(poll, 400);
-  return el('.pad', {}, el('.row.wrap', {}, el('div.grow', {}, h1(run.title), status, (cfg.setup?.temperature || cfg.setup?.extra) && el('p.mut.sm.cut', { title: cfg.setup.extra }, [cfg.setup.temperature && t('Sıcaklık') + ' ' + nf(cfg.setup.temperature, 1), cfg.setup.extra && t('Kendi sistem talimatın') + ': ' + cfg.setup.extra.slice(0, 90)].filter(Boolean).join('. '))), act), lanes, table, note);
+  return el('.pad', {}, el('.row.wrap', {}, el('div.grow', {}, h1(run.title), status, (cfg.setup?.temperature || cfg.setup?.extra) && el('p.mut.sm.cut', { title: cfg.setup.extra }, [cfg.setup.temperature && t('Temperature') + ' ' + nf(cfg.setup.temperature, 1), cfg.setup.extra && t('Kendi system prompt’un') + ': ' + cfg.setup.extra.slice(0, 90)].filter(Boolean).join('. '))), act), lanes, table, note);
 }
 
 /* ---------- Tokenizer */
@@ -280,17 +280,17 @@ async function tokenView() {
   const text = el('textarea', { rows: 3, value: mem.get('toktext', TEXTS[t('Uzun kelime')]), 'aria-label': t('Metin') }), out = el('div', { style: 'display:grid;gap:10px' }), list = el('ul.row.wrap'), add = el('input', { placeholder: t('kullanıcı/model'), style: 'width:210px', 'aria-label': t('Hugging Face modeli') });
   const drawList = () => { mem.set('repos', repos); list.replaceChildren(...repos.map((r, i) => el('li.chip.on', { c: i % 8 }, r, el('button.x', { 'aria-label': t('{0} kaldır', r), onclick: () => { repos.splice(i, 1); drawList(); add.focus(); } }, x())))); };
   const addForm = el('form.row', { style: 'margin-top:8px', onsubmit(e) { e.preventDefault(); const v = add.value.trim(); if (v && !repos.includes(v)) repos.push(v); add.value = ''; drawList(); say(t('{0} eklendi', v)); } }, add, el('button.btn.s', {}, t('Ekle')));
-  const btn = el('button.btn.pri', {}, t('Parçala ve karşılaştır'));
-  btn.onclick = busy(btn, t('Parçalanıyor'), async () => {
+  const btn = el('button.btn.pri', {}, t('Token’lara ayır ve karşılaştır'));
+  btn.onclick = busy(btn, t('Token’lara ayrılıyor'), async () => {
     mem.set('toktext', text.value); const body = text.value;
     const jobs = [...repos.map((r, i) => ({ label: r, color: i % 8, body: { repo: r } })), ...[...picked].map(i => ({ label: model(i).label, color: model(i).color, body: { model_id: i } }))];
     const rs = await Promise.all(jobs.map(j => api('tokenize', 'POST', { ...j.body, text: body }).then(r => ({ ...j, ...r }), e => ({ ...j, error: e.message }))));
     const good = rs.filter(r => r.count).sort((a, b) => a.count - b.count), max = Math.max(...good.map(r => r.count), 1), n = [...body].length;
-    morph(() => out.replaceChildren(...[...good, ...rs.filter(r => !r.count)].map(r => el('article.box.in', { c: r.color }, el('.row', {}, el('i.dot'), el('h2.grow.cut', {}, r.label), r.error ? el('span.no-t.sm', {}, r.error) : [el('span.mut.sm.num', {}, t('token başına {0} karakter', nf(n / r.count, 1))), el('.pct.num', { style: 'min-width:70px' }, nf(r.count), sr(' token'))]), r.count && el('.meter', { style: 'margin:8px 0', 'aria-hidden': 'true' }, el('i', { style: `width:${r.count / max * 100}%` })), r.pieces ? el('.pieces', { tabIndex: 0, role: 'img', 'aria-label': t('Parçalar: {0}', r.pieces.filter(p => p.trim()).join(', ')) }, r.pieces.map(p => p && el('span', {}, p))) : r.count && el('p.mut.sm', {}, t('API parçaları göstermiyor. Sayı, provider’ın bildirdiği token miktarından ölçüldü.'))))));
+    morph(() => out.replaceChildren(...[...good, ...rs.filter(r => !r.count)].map(r => el('article.box.in', { c: r.color }, el('.row', {}, el('i.dot'), el('h2.grow.cut', {}, r.label), r.error ? el('span.no-t.sm', {}, r.error) : [el('span.mut.sm.num', {}, t('token başına {0} karakter', nf(n / r.count, 1))), el('.pct.num', { style: 'min-width:70px' }, nf(r.count), sr(' token'))]), r.count && el('.meter', { style: 'margin:8px 0', 'aria-hidden': 'true' }, el('i', { style: `width:${r.count / max * 100}%` })), r.pieces ? el('.pieces', { tabIndex: 0, role: 'img', 'aria-label': t('Token’lar: {0}', r.pieces.filter(p => p.trim()).join(', ')) }, r.pieces.map(p => p && el('span', {}, p))) : r.count && el('p.mut.sm', {}, t('API token’ları tek tek göstermiyor. Sayı, provider’ın bildirdiği token kullanımından ölçüldü.'))))));
     say(good.length ? good.map(r => `${r.label}: ${t('{0} token', nf(r.count))}`).join(', ') : rs[0]?.error || '');
   });
   drawList();
-  return el('.pad', {}, el('div', {}, h1('Tokenizer'), el('p.mut', {}, t('Aynı metni kim daha az parçaya bölüyor? Az token, daha ucuz ve daha hızlı Türkçe demek.'))), el('.box.in', { style: 'display:grid;gap:12px' }, text, el('.row.wrap', {}, Object.entries(TEXTS).map(([k, v]) => el('button.btn.s', { onclick: () => { text.value = v; } }, k))),
+  return el('.pad', {}, el('div', {}, h1('Tokenizer'), el('p.mut', {}, t('Aynı metni kim daha az token’a bölüyor? Az token, daha ucuz ve daha hızlı Türkçe demek.'))), el('.box.in', { style: 'display:grid;gap:12px' }, text, el('.row.wrap', {}, Object.entries(TEXTS).map(([k, v]) => el('button.btn.s', { onclick: () => { text.value = v; } }, k))),
     el('div', {}, el('h2', { style: 'margin-bottom:6px' }, t('Hugging Face tokenizer’ları')), list, addForm), S.models.some(m => m.provider_id !== 'colab') && el('div', {}, el('h2', { style: 'margin-bottom:6px' }, t('API modelleri')), el('.row.wrap', {}, chips(picked, 6, () => mem.set('tokapi', [...picked]), m => m.provider_id !== 'colab'))), el('.row', {}, btn)), out);
 }
 
@@ -299,7 +299,7 @@ async function connectHelper() {
   const c = await api('mcp'), q = s => /[\s'"$`\\()&;]/.test(s) ? (c.windows ? `"${s}"` : `'${s.replaceAll("'", "'\\''")}'`) : s;
   const block = (title, text, code) => el('section', { style: 'display:grid;gap:6px' }, el('h3', {}, title), el('p.mut.sm', {}, text), el('pre.snip', { tabIndex: 0, role: 'group', 'aria-label': title }, code),
     el('button.btn.s', { type: 'button', style: 'justify-self:start', onclick: tryDo(async () => { await navigator.clipboard.writeText(code); toast(t('Kopyalandı')); }) }, t('Kopyala'), sr(' ' + title)));
-  const d = dialog(t('Asistana bağla'), el('p.mut', {}, t('Bağladıktan sonra şöyle yazabilirsin: “Sistem talimatımı Parkur’da test et, nerede bozulduğunu göster.”')),
+  const d = dialog(t('Asistana bağla'), el('p.mut', {}, t('Bağladıktan sonra şöyle yazabilirsin: “System prompt’umu Parkur’da test et, nerede bozulduğunu göster.”')),
     block('Claude Code', t('Terminalde bir kez çalıştır.'), `claude mcp add --scope user parkur -- ${[c.command, ...c.args].map(q).join(' ')}`),
     block(t('Claude Desktop, Cursor ve diğerleri'), t('Uygulamanın MCP ayar dosyasına ekle, sonra uygulamayı yeniden aç. Dosyada başka sunucular varsa yalnızca parkur satırlarını al.'), JSON.stringify({ mcpServers: { parkur: { command: c.command, args: c.args } } }, null, 2)),
     el('p.mut.sm', {}, t('Asistan sorularını, cevaplarını ve model listeni görür. API anahtarlarını göremez. Başlattığı yarışlar senin hesabından harcar.')), el('.row', {}, el('button.btn', { type: 'button', onclick: () => d.close() }, t('Kapat'))));
@@ -324,7 +324,7 @@ function providerBox(p, added, onRedraw) {
   onRedraw(draw); think.onchange = draw;
   api(`providers/${p.id}/models`).then(m => { all = m; draw(); }, e => { list.replaceChildren(); fail(`${p.name}: ${e.message}`); });
   const rm = el('button.link.sm', {}, t('Bağlantıyı kaldır')); rm.onclick = tryDo(async () => { if (!rm.dataset.sure) { rm.dataset.sure = 1; rm.textContent = t('Emin misin? Modelleri de kadrodan çıkar'); say(rm.textContent); return; } await api('providers/' + p.id, 'DELETE'); location.hash = 'modeller'; go(); });
-  return el('section.box', {}, el('.in', { style: 'display:grid;gap:10px' }, el('.row', {}, el('h2.grow', {}, p.name), rm), find, p.id === 'evren' && el('label.row.sm', {}, think, t('Düşünen haliyle ekle'))), list);
+  return el('section.box', {}, el('.in', { style: 'display:grid;gap:10px' }, el('.row', {}, el('h2.grow', {}, p.name), rm), find, p.id === 'evren' && el('label.row.sm', {}, think, t('Thinking açık ekle'))), list);
 }
 function connect() {
   let sel = null;
@@ -348,7 +348,7 @@ function connect() {
   ok.onclick = busy(ok, t('Deneniyor'), async () => { const r = await api('providers', 'POST', { id: sel.id, key: key.value, name: name.value, base_url: url.value }); key.value = ''; done(r); });
 }
 async function colabBox(added) {
-  const c = await api('colab'), repo = el('input', { placeholder: 'BILGEM-AI/Bilge-9B-base' }), quant = el('select', {}, el('option', { value: '4bit' }, t('4-bit, T4 için uygun')), el('option', { value: 'none' }, t('Tam ağırlık, büyük GPU ister'))), rep = el('input', { type: 'number', min: 1, max: 2, step: .05, value: 1 }), base = el('input', { type: 'checkbox' }), gpu = el('select', { style: 'width:auto', 'aria-label': 'GPU' }, ['T4', 'L4', 'A100', 'H100'].map(g => el('option', {}, g))), live = el('p.sm.mut', { role: 'status' }), log = el('pre.sm.mut', { style: 'white-space:pre-wrap;max-height:110px;overflow:auto;font:12px Mono' });
+  const c = await api('colab'), repo = el('input', { placeholder: 'BILGEM-AI/Bilge-9B-base' }), quant = el('select', {}, el('option', { value: '4bit' }, t('4-bit, T4’e sığar')), el('option', { value: 'none' }, t('Kapalı, büyük GPU ister'))), rep = el('input', { type: 'number', min: 1, max: 2, step: .05, value: 1 }), base = el('input', { type: 'checkbox' }), gpu = el('select', { style: 'width:auto', 'aria-label': 'GPU' }, ['T4', 'L4', 'A100', 'H100'].map(g => el('option', {}, g))), live = el('p.sm.mut', { role: 'status' }), log = el('pre.sm.mut', { style: 'white-space:pre-wrap;max-height:110px;overflow:auto;font:12px Mono' });
   repo.oninput = () => { base.checked = /base/i.test(repo.value); };
   const start = el('button.btn.pri', {}, t('GPU’yu başlat')), stop = el('button.btn', {}, t('GPU’yu kapat')), add = el('button.btn', {}, t('Kadroya ekle'));
   start.onclick = busy(start, t('Açılıyor'), async () => { await api('colab/start', 'POST', { gpu: gpu.value }); toast(t('GPU hazır')); go(); });
@@ -357,9 +357,9 @@ async function colabBox(added) {
   const show = x => { const now = x.busy || (x.gpu ? t('{0} açık.', x.gpu) + ' ' + (x.loaded ? t('{0} yüklü, {1} GB.', x.loaded.repo, nf(x.loaded.vram || 0, 1)) : t('Model ilk koşuda yüklenecek.')) : t('GPU kapalı.')); if (live.textContent !== now) live.textContent = now; log.textContent = x.busy ? x.log.slice(-5).join('\n') : ''; };
   show(c); const timer = setInterval(() => api('colab').then(show, () => { }), 2000), prev = leave; leave = () => { prev?.(); clearInterval(timer); };
   const gap = 'display:grid;gap:11px';
-  return el('section.box.in', { style: gap }, el('h2', {}, 'Colab GPU'), !c.installed ? el('div', { style: gap }, el('p', {}, t('Google’ın resmi Colab aracı bu bilgisayarda kurulu değil. Terminale şunu yaz:')), el('code', {}, 'uv tool install google-colab-cli')) : [el('p.mut.sm', {}, t('Hugging Face’teki açık modelleri kendi Colab hesabında çalıştırır. İlk kullanımda Google girişi gerekir. Bilge gibi izin isteyen modeller için Hugging Face’i de bağla, anahtarın o GPU’ya gönderilir. GPU açık kaldıkça hakkından düşer, işin bitince kapat.')),
+  return el('section.box.in', { style: gap }, el('h2', {}, 'Colab GPU'), !c.installed ? el('div', { style: gap }, el('p', {}, t('Google’ın resmi Colab aracı bu bilgisayarda kurulu değil. Terminale şunu yaz:')), el('code', {}, 'uv tool install google-colab-cli')) : [el('p.mut.sm', {}, t('Hugging Face’teki açık modelleri kendi Colab hesabında çalıştırır. İlk kullanımda Google girişi gerekir. Bilge gibi gated modeller için Hugging Face’i de bağla, token’ın o GPU’ya gönderilir. GPU açık kaldıkça kotandan düşer, işin bitince kapat.')),
     el('.row.wrap', {}, c.gpu ? stop : [gpu, start], c.mac && !c.gpu && el('button.btn', { onclick: tryDo(async () => { await api('colab/login', 'POST'); toast(t('Terminal açıldı. Oradaki bağlantıyla giriş yapıp kodu yapıştır.')); }) }, t('Google ile giriş'))), live, log,
-    el('h3', {}, t('Colab modeli ekle')), el('label.f', {}, t('Hugging Face modeli'), repo), el('.two', {}, el('label.f', {}, t('Ağırlık'), quant), el('label.f', {}, t('Tekrar cezası'), rep)), el('label.row.sm', {}, base, t('Base model, sohbet şablonu kullanma')), el('.row', {}, add)]);
+    el('h3', {}, t('Colab modeli ekle')), el('label.f', {}, t('Hugging Face modeli'), repo), el('.two', {}, el('label.f', {}, t('Quantization'), quant), el('label.f', {}, t('Repetition penalty'), rep)), el('label.row.sm', {}, base, t('Base model, chat template kullanma')), el('.row', {}, add)]);
 }
 (async () => {
   document.documentElement.lang = LANG;

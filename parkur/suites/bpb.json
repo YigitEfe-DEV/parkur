@@ -1,7 +1,7 @@
 {
  "id": "bpb",
  "lang": "tr",
- "name": "Metin tahmini (BPB)",
+ "name": "Bits-per-byte (BPB)",
  "desc": "Model Türkçe metni ne kadar iyi tahmin ediyor? Düşük değer iyi. Yalnızca Colab modellerinde çalışır.",
  "kind": "bpb",
  "groups": [

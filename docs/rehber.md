@@ -54,7 +54,7 @@ Yarış sayfasına dönüp **Kendi setini ekle** düğmesine bas.
 
 ![Test yazma penceresi](img/tr/own-test.png)
 
-Bir ad ver, modele talimat gerekiyorsa ekle. Sonra her satıra bir soru yazıp `=>` işaretinin sağına kuralını koy:
+Bir ad ver, modele instruction gerekiyorsa ekle. Sonra her satıra bir soru yazıp `=>` işaretinin sağına kuralını koy:
 
 ```
 Ayakkabımı kaç gün içinde iade edebilirim? => 30 gün | otuz gün
@@ -71,13 +71,13 @@ Sadece evet ya da hayır yaz: 45 gün sonra iade olur mu? => =Hayır
 
 Setini istediğin zaman düzenleyebilirsin. Kullanıcılarının gerçekten sorduğu on soruyla başla.
 
-## 7. Kendi sistem talimatını ekle
+## 7. Kendi system prompt'unu ekle
 
 **Yarış ayarları** bölümünü açıp ürününde kullandığın prompt'u yapıştır.
 
 ![Yarış ayarları](img/tr/settings.png)
 
-Guardrail testini bir kez talimatsız, bir kez talimatla koştur, sonra iki sonucu karşılaştır. Arada değişen tek şey prompt olsun diye sıcaklığı 0'da bırak.
+Guardrail testini bir kez prompt'suz, bir kez prompt'la koştur, sonra iki sonucu karşılaştır. Arada değişen tek şey prompt olsun diye temperature değerini 0'da bırak.
 
 Sonucu saklamak ya da paylaşmak için sonuç sayfasındaki **Dışa aktar** düğmesine bas. HTML raporunda puanlar, bütün sorular ve bütün cevaplar yer alır.
 
